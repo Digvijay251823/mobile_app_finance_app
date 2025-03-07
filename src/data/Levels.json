@@ -1,0 +1,49 @@
+[
+    {
+        "available_time": 12,
+        "goal_amount": 390000,
+        "emergancy_months": [
+            10
+        ],
+        "assets": [
+            {
+                "name": "Saving",
+                "type": "SAVING",
+                "interest_rate": 4.0,
+                "liquidity": "High",
+                "risk_level": "Low",
+                "graph_show": false
+            },
+            {
+                "name": "Arbitrage",
+                "type": "ARBITRAGE",
+                "expected_return": 8,
+                "risk_level": "Medium",
+                "market_dependency": "High",
+                "graph_show": true
+            },
+            {
+                "name": "Fixed Deposit",
+                "type": "FIXED_DEPOSIT",
+                "interest_rate": 6.5,
+                "lock_period": "5 years",
+                "duration_options": [
+                    3,
+                    6,
+                    12
+                ],
+                "liquidity": "Low",
+                "risk_level": "Low",
+                "graph_show": false
+            },
+            {
+                "name": "Liquid",
+                "type": "LIQUID",
+                "expected_return": 4,
+                "liquidity": "Very High",
+                "risk_level": "Very Low",
+                "graph_show": true
+            }
+        ]
+    }
+]
