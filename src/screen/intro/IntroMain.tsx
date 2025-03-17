@@ -7,64 +7,57 @@ import {
     Pressable,
     useColorScheme,
 } from "react-native";
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import Entypo from "react-native-vector-icons/Entypo"; // Make sure to install this
 import { introRoutes } from "./index"; // Your intro screens
-
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ThemedView } from "../../components/ThemedView";
 import { useThemeColor } from "../../hooks/useThemeColor";
 import { SuccessScreenNavigationProp } from "../../navigation/types";
-import { useDispatch } from "react-redux";
-import { login } from "../../store/AuthSlice";
-import { getData, storeData } from "../../store/storage";
 import BasicInfo from "./BasicInfoForm";
-import UserService from "../../services/user";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as keychain from "react-native-keychain"
+import { showToast } from "../../store/reducers/ToastSlicer";
+import { useDispatch } from "react-redux";
+import { getData } from "../../store/storage";
+import { login } from "../../store/reducers/AuthSlice";
 
 export default function IntroNavigator() {
     const navigation = useNavigation<SuccessScreenNavigationProp>();
     const theme = useColorScheme();
-    const [user, setUser] = useState<any>({})
     const background = useThemeColor({ dark: "rgb(38 38 38)", light: "white" }, "background");
-    const dispatch = useDispatch()
-    const formRef = useRef()
-    useEffect(() => {
-        (async () => {
-            const userInfo: any = await getData("user_info")
-            setUser(userInfo)
-        })()
-    }, [])
-    // Get initial index from route params if available
     const [currentIndex, setCurrentIndex] = useState<number>(0);
     const CurrentScreen = introRoutes[currentIndex]?.component;
+    const dispatch = useDispatch()
 
     const goToNextScreen = async () => {
-        if (currentIndex < introRoutes.length - 1) {  // ✅ Fix boundary check
+        if (currentIndex < introRoutes.length - 1) {
             setCurrentIndex((prev) => prev + 1);
         } else {
-            navigation.reset({
-                index: 0,
-                routes: [{ name: "MainTabs" }],
-            });
+            try {
+                const userInfo: any = await getData("user_info");
+                const updatedUser = { ...userInfo, introComplete: true };
+                await AsyncStorage.setItem("user_info", JSON.stringify(updatedUser));
+                await AsyncStorage.setItem("introComplete", "true");
+                await keychain.setGenericPassword("userToken", JSON.stringify({ token: userInfo?.id_token, name: `${userInfo?.firstName} ${userInfo?.lastName}`, id: userInfo?.id }));
+                dispatch(login({ token: updatedUser?.token, user: updatedUser }))
+                navigation.reset({
+                    index: 0,
+                    routes: [{ name: "MainTabs" }],
+                });
+            } catch (error) {
+                dispatch(showToast({ message: "Error completing intro", type: "error" }));
+            }
         }
-
     };
+
 
     const goToPreviousScreen = () => {
         if (currentIndex > 0) {
             setCurrentIndex((prev) => prev - 1);
         }
     }
-
-    const storeAndContinue = async (data: any) => {
-        console.log(data)
-        // await storeData("user_info", JSON.stringify(childData));
-        // goToNextScreen();
-    };
-
     return (
         <ThemedView style={[styles.container, { backgroundColor: background }]}>
-            {/* Back Button (only visible if not on the first screen) */}
             {currentIndex > 0 && (
                 <View pointerEvents="auto">
                     <Pressable

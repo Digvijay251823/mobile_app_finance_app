@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Transaction } from '../types/types';
+import { Transaction } from '../../types/types';
 
 // Define the state structure
 interface AccountBalanceState {

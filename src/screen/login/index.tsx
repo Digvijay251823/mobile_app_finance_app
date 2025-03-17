@@ -4,19 +4,17 @@ import {
     GoogleSignin,
     statusCodes,
 } from "@react-native-google-signin/google-signin";
-
 import { useDefaultStyles } from '../../hooks/useDefaultStyles';
 import { ThemedText } from '../../components/ThemedText';
 import GoogleIcon from '../../assets/Icon/GoogleIcon';
 import { storeData } from '../../store/storage';
-import { useDispatch } from 'react-redux';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import UserService from '../../services/user';
+
 type RootStackParamList = {
     intro: undefined;
 };
-
 type IntroNavigatorProps = NativeStackNavigationProp<RootStackParamList, "intro">;
 
 GoogleSignin.configure({
@@ -30,8 +28,8 @@ export default function Login() {
         try {
             await GoogleSignin.hasPlayServices();
             const userInfo = await GoogleSignin.signIn();
-            storeData("user_info", JSON.stringify(userInfo))
-            UserService?.loginUser(userInfo?.data?.user)
+            const login = await UserService?.loginUser({ ...userInfo?.data?.user, idToken: userInfo?.data?.idToken })
+            await storeData("user_info", JSON.stringify({ user: { ...login.data?.user, id_token: userInfo?.data?.idToken, googleId: userInfo?.data?.user?.id, profilePicture: userInfo?.data?.user?.photo } }))
             navigate.navigate("intro")
         } catch (error: any) {
             if (error.code === statusCodes.SIGN_IN_CANCELLED) {

@@ -5,7 +5,7 @@ import ProgressBar from "../../components/ProgressBar";
 import { useThemeColor } from "../../hooks/useThemeColor";
 import { useNavigation } from "@react-navigation/native";
 import { useDefaultStyles } from "../../hooks/useDefaultStyles";
-import { RootState } from "../../store";
+import { RootState } from "../../store/rootReducer";
 import { useSelector } from "react-redux";
 
 export default function GameHeader() {

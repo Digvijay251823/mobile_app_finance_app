@@ -2,9 +2,9 @@ import { useDispatch, useSelector } from "react-redux"
 import { RootState } from "../store"
 import { Asset, Transaction } from "../types/types"
 import { useCallback, useMemo } from "react"
-import { addAsset } from "../store/AssetSlice"
-import { setCurrentAccountValue } from "../store/AccountSlice"
-import { updateAsset } from "../store/AssetSlice"
+import { addAsset } from "../store/reducers/AssetSlice"
+import { setCurrentAccountValue } from "../store/reducers/AccountSlice"
+import { updateAsset } from "../store/reducers/AssetSlice"
 
 const useTransaction = (transaction: Transaction) => {
     const assets = useSelector((state: RootState) => state?.assets.assets)

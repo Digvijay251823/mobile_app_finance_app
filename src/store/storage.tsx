@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // Store data in AsyncStorage
 export const storeData = async (key: string, value: string) => {
     try {
+        console.log(key, value)
         await AsyncStorage.setItem(key, value);
     } catch (e) {
         console.error('Failed to save data', e);

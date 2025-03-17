@@ -1,11 +1,11 @@
 import LottieView from "lottie-react-native";
 import { useEffect, useRef } from "react";
-import { Animated, Image, StyleSheet, useColorScheme, View } from "react-native";
+import { Animated, Image, StyleSheet, View } from "react-native";
 import EmergencySituationAnimation from "../../assets/Animations/PatientOnBed.json"
 import TooltipLeft from "../../assets/tooltips/LeftTooltip";
 
+
 export default function EmergencySituation() {
-    const theme = useColorScheme()
     const animation = useRef<LottieView>(null);
     const bounceAnim = useRef(new Animated.Value(0)).current;
 

@@ -1,33 +1,50 @@
-import { ScrollView, View, StyleSheet, TouchableOpacity } from "react-native";
+import { ScrollView, View, StyleSheet, TouchableOpacity, Vibration } from "react-native";
 import { ThemedText } from "../../ThemedText";
 import { ThemedView } from "../../ThemedView";
 import { Asset } from "../../../types/types";
-import InputConf, { InputConfRef } from "./InputConf";
+import InputConf from "./InputConf";
 import { useDefaultStyles } from "../../../hooks/useDefaultStyles";
-import { useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useThemeColor } from "../../../hooks/useThemeColor";
+import { useDispatch } from "react-redux";
+import { showToast } from "../../../store/reducers/ToastSlicer";
+import { setCurrentAccountValue } from "../../../store/reducers/AccountSlice";
 
-
-export default function InvestContainer({ assets, levelid, period, setIntroComplete }: { assets: Asset[], levelid: string, period: number, setIntroComplete: (value: boolean) => void }) {
+const InvestContainer = React.memo(({ assets, levelid, period, setIntroComplete, handleSubmit }: { assets: Asset[], levelid: string, period: number, setIntroComplete: (value: boolean) => void, handleSubmit: (assets: Asset[]) => void }) => {
     const buttonStyles = useDefaultStyles()
-    const formRefs = useRef<{ [key: string]: InputConfRef | null }>({});
+    const assetsRef = useRef<{ assets: Asset[] }>({ assets: [] });
     const [remainingPercentage, setRemainingPercentage] = useState(100);
     const inputValues = useRef<{ [key: string]: number }>({});
+    const dispatch = useDispatch()
     const Backgroundcolor = useThemeColor({ dark: " rgb(154 52 18)", light: "rgb(254 215 170)" }, "background")
 
-    const handleInputChange = (assetId: string, value: number) => {
+    const handleInputChange = (assetId: string, value: number, asset: Asset) => {
+        console.log(assetId)
         inputValues.current[assetId] = value;
         const totalUsed = Object.values(inputValues.current).reduce((sum, val) => sum + val, 0);
-        setRemainingPercentage(100 - totalUsed); // Update only this part
-    };
+        if ((100 - totalUsed) < 0) return;
+        setRemainingPercentage(100 - totalUsed);
 
-    const handleSubmitAll = () => {
-        Object.values(formRefs.current).forEach((ref) => {
-            ref?.handleSubmit(levelid, period); // Call each asset's handleSubmit
-        });
-        setIntroComplete(true)
-    };
+        const existingIndex = assetsRef.current.assets.findIndex(a => a.assetId === asset.assetId);
 
+        if (existingIndex !== -1) {
+            assetsRef.current.assets[existingIndex] = {
+                ...assetsRef.current.assets[existingIndex],
+                ...asset,
+            };
+        } else {
+            assetsRef.current.assets.push(asset);
+        }
+    };
+    const handleSubmitAll = async () => {
+        handleSubmit(assetsRef?.current?.assets)
+        dispatch(showToast({ message: "You have invested the amount Lets see portfolio!!!", type: "success" }))
+        Vibration.vibrate(300)
+        const totalUsed = Object.values(inputValues.current).reduce((sum, val) => sum + val, 0);
+        if (totalUsed >= 100) {
+            dispatch(setCurrentAccountValue(0))
+        }
+    };
     return (
         <ScrollView style={[styles.scrollContainer, { position: "relative" }]} contentContainerStyle={styles.contentContainer} stickyHeaderIndices={[0]}>
             <View style={{ position: "absolute", top: 0, zIndex: 200, backgroundColor: Backgroundcolor, padding: 2, borderRadius: 40, paddingHorizontal: 10 }}>
@@ -41,13 +58,14 @@ export default function InvestContainer({ assets, levelid, period, setIntroCompl
                 <View style={styles.inputList}>
                     {assets?.map((item, index) => (
                         <InputConf
+                            id={item?.id}
                             key={index}
-                            ref={(el: any) => (formRefs.current[item.assetId] = el)}
                             interestRate={item.interestRate as number}
-                            assetId={item.assetId}
+                            assetId={item.id}
                             assetType={item.assetType}
+                            period={period}
                             availablePeriods={item.available_periods}
-                            onChangeValue={(value: number, assetid: string) => handleInputChange(assetid, value)}
+                            onChangeValue={(value: number, assetid: string, asset: Asset) => handleInputChange(assetid, value, { ...asset, levelId: levelid })}
                             assetName={item.name as string}
                         />
                     ))}
@@ -58,7 +76,9 @@ export default function InvestContainer({ assets, levelid, period, setIntroCompl
             </TouchableOpacity>
         </ScrollView>
     );
-}
+})
+
+export default InvestContainer
 
 const styles = StyleSheet.create({
     scrollContainer: {

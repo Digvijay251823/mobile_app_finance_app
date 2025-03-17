@@ -34,7 +34,7 @@ const GameTabs = () => {
                 tabBarInactiveTintColor: "gray",
             })}
         >
-            <Tab.Screen name="play" component={Play}
+            <Tab.Screen name="game" component={Play}
                 options={{
                     tabBarButton: (props) => <TabBarButton {...props} routeName="game" color="#F58024" />,
                 }}

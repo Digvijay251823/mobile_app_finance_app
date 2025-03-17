@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { TouchableOpacity, Animated, StyleSheet, GestureResponderEvent } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import * as Keychain from "react-native-keychain"
 
 interface TabBarButtonProps {
     onPress?: ((event: GestureResponderEvent) => void) | undefined;

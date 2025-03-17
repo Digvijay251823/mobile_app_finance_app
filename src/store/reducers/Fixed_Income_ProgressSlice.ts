@@ -11,7 +11,7 @@ interface AssetProgressState {
 const initialState: AssetProgressState = {};
 
 const assetsSlice = createSlice({
-    name: 'assets',
+    name: 'assetsmaturity',
     initialState,
     reducers: {
         setProgress: (
@@ -22,7 +22,6 @@ const assetsSlice = createSlice({
             if (!state[assetType]) state[assetType] = {};
             state[assetType][id] = progress;
 
-            // ✅ Save progress in AsyncStorage
             AsyncStorage.setItem(`progress_${assetType}_${id}`, JSON.stringify(progress));
         },
 

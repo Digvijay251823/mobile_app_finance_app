@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, FlatList, Dimensions, StyleSheet, Animated } from "react-native";
+import Entypo from "react-native-vector-icons/Entypo";
 
 const { width } = Dimensions.get("window");
 
@@ -17,7 +18,6 @@ const Carousel = () => {
         [{ nativeEvent: { contentOffset: { x: scrollX } } }],
         { useNativeDriver: false }
     );
-    console.log(currentIndex)
     const handleViewableItemsChanged = useRef(({ viewableItems }: any) => {
         if (viewableItems.length > 0) {
             setCurrentIndex(viewableItems[0].index);
@@ -33,7 +33,6 @@ const Carousel = () => {
                 pagingEnabled
                 showsHorizontalScrollIndicator={false}
                 keyExtractor={(item) => item.assetId}
-                onScroll={handleScroll}
                 onViewableItemsChanged={handleViewableItemsChanged}
                 viewabilityConfig={{ viewAreaCoveragePercentThreshold: 50 }}
                 renderItem={({ item }) => (
@@ -43,7 +42,7 @@ const Carousel = () => {
                 )}
             />
             <View style={styles.pagination}>
-                {data.map((_, index) => (
+                {/* {data.map((_, index) => (
                     <View
                         key={index}
                         style={[
@@ -51,7 +50,8 @@ const Carousel = () => {
                             { backgroundColor: index === currentIndex ? "black" : "gray" },
                         ]}
                     />
-                ))}
+                ))} */}
+                <Entypo name="arrow-left" size={24} color="black" />
             </View>
         </View>
     );

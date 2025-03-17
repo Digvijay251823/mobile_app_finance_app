@@ -6,10 +6,10 @@ import { ThemedText } from "./ThemedText";
 import { Transaction } from "../types/types";
 import { calculatePercentage } from "../utils/PercentCalculator";
 import { useDispatch, useSelector } from "react-redux";
-import { showToast } from "../store/ToastSlicer";
-import { RootState } from "../store";
-import { setCurrentAccountValue } from "../store/AccountSlice";
-import { addAsset } from "../store/AssetSlice";
+import { showToast } from "../store/reducers/ToastSlicer";
+import { RootState } from "../store/rootReducer";
+import { setCurrentAccountValue } from "../store/reducers/AccountSlice";
+import { addAsset } from "../store/reducers/AssetSlice";
 
 export default function InputElement({ transaction, assetId, interestRate, assetType }: { transaction?: Transaction, assetId: string, interestRate: number, assetType: any }) {
     const defaultStyles = useDefaultStyles();

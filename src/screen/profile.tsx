@@ -9,26 +9,18 @@ import { ThemedText } from '../components/ThemedText';
 import { getData, removeData } from '../store/storage';
 import { useNavigation } from '@react-navigation/native';
 import { useThemeColor } from '../hooks/useThemeColor';
+import { useUser } from '../hooks/useUser';
 const ProfilePage = () => {
     const defaultStyles = useDefaultStyles()
     const window = useWindowDimensions()
-    const [userDetails, setUserDetails] = useState<any>({})
     const background = useThemeColor({ dark: "rgb(38 38 38)", light: "white" }, "background")
-
-    useEffect(() => {
-        (async () => {
-            const user: any = await getData("user_info")
-            setUserDetails(JSON.parse(user))
-        })()
-    }, [])
-
-
+    const { user } = useUser()
     return (
         <ThemedView style={[styles.container, { backgroundColor: background }]}>
             <LinearGradient colors={[background, '#F58024']} style={{ height: 250, alignItems: "center", justifyContent: "center" }}>
-                <Image src={userDetails?.photo} style={{ height: 100, width: 100, borderRadius: 100 }} />
-                <ThemedText style={{ fontSize: 24, fontWeight: "bold", color: "white" }}>{userDetails?.name}</ThemedText>
-                <ThemedText style={{ fontSize: 15, fontWeight: "bold", color: "white" }}>{userDetails?.email}</ThemedText>
+                <Image src={user?.profilePicture?.toString()} style={{ height: 100, width: 100, borderRadius: 100 }} />
+                <ThemedText style={{ fontSize: 24, fontWeight: "bold", color: "white" }}>{`${user?.firstName} ${user?.lastName}`}</ThemedText>
+                <ThemedText style={{ fontSize: 15, fontWeight: "bold", color: "white" }}>{user?.email}</ThemedText>
             </LinearGradient>
             <View style={{ flexDirection: "row", flexWrap: "wrap", width: "100%", gap: 10, justifyContent: "center" }}>
                 <View style={{ borderWidth: 2, borderColor: defaultStyles.borderGrayDefaultField.borderEndColor, borderRadius: 10, alignItems: "center", padding: 10, width: window.width / 2 - 20 }}>

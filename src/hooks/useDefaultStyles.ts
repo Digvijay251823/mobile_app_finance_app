@@ -8,8 +8,7 @@ export const useDefaultStyles = () => {
   const textPrimaryColor = useThemeColor({}, "background");
   const borderGrayDefaultField = useThemeColor({}, "defaultGrayBorder");
   const gameShadow = useThemeColor({ dark: "#b74015", light: "#fdce9b" }, "background");
-  const header = useThemeColor({ dark: "", light: "" }, "text");
-  const headerBackground = useThemeColor({ dark: "rgb(154 52 18)", light: "rgb(254 215 170)" }, "background");
+
   const cardBackground = useThemeColor({ dark: "rgb(39 39 42)", light: "" }, "background");
   return StyleSheet.create({
     container: {

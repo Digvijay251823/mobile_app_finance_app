@@ -5,7 +5,7 @@ import { ThemedText } from "./ThemedText";
 import FontAwesome from "react-native-vector-icons/FontAwesome"
 import { useDefaultStyles } from "../hooks/useDefaultStyles";
 import { useSelector } from "react-redux";
-import { RootState } from "../store";
+import { RootState } from "../store/rootReducer";
 import { useThemeColor } from "../hooks/useThemeColor";
 
 export default function GameHeader({ level }: { level: number }) {

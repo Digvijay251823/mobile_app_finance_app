@@ -1,6 +1,6 @@
 export type Transaction = {
+    id: string
     assetId: string;
-    transactionId: string;
     amount: number;
     currentPeriod: number;
     entryPeriod?: number
@@ -16,17 +16,20 @@ export type Transaction = {
 };
 
 export type Asset = {
+    id: string;
     assetId: string;
     assetType: "FD" | "SAVING" | "STOCK" | "GOLD" | "GRAINS" | "FOOD" | "ARBITRAGE" | "LIQUID";
     amountInvested: number;
-    balance: number;
+    balance?: number;
     totalInterestEarned: number;
     compoundedValue: number;
     interestRate?: number
     period: number,
     available_periods?: number[];
+    previousNAV?: number,
     name?: string;
     buyPrice?: number;
+    entry: number;
     sellPrice?: number;
     profit?: number;
     nav?: number;
@@ -37,6 +40,10 @@ export type Asset = {
     transactionHistory: Transaction[];
     levelId: string;
     currentPeriod: number;
+    risk: number,
+    reward: number,
+    liquidity: number,
+    taxation: number,
     advantage?: string
     disadvantage?: string
 };

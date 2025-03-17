@@ -1,0 +1,1 @@
+export const SERVER_URL = "http://46.202.162.7:8080"

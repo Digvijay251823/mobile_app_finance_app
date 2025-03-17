@@ -1,18 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { User } from "../types/types";
-
-const API_URL = "http://localhost:8080/api/users"; // Replace with actual API
+import { SERVER_URL } from "../constants/Server";
+import * as Keychain from 'react-native-keychain';
 
 const UserService = {
     // ✅ Create User
     createUser: async (userData: User) => {
         try {
-            const response = await fetch(`${API_URL}`, {
+            const response = await fetch(`${SERVER_URL}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(userData),
             });
-
             return await response.json();
         } catch (error) {
             console.error("Error creating user:", error);
@@ -23,7 +22,7 @@ const UserService = {
     // ✅ Get All Users
     getAllUsers: async () => {
         try {
-            const response = await fetch(`${API_URL}`);
+            const response = await fetch(`${SERVER_URL}`);
             return await response.json();
         } catch (error) {
             console.error("Error fetching users:", error);
@@ -34,7 +33,7 @@ const UserService = {
     // ✅ Get User By ID
     getUserById: async (userId: string) => {
         try {
-            const response = await fetch(`${API_URL}/${userId}`);
+            const response = await fetch(`${SERVER_URL}/${userId}`);
             return await response.json();
         } catch (error) {
             console.error("Error fetching user:", error);
@@ -42,27 +41,23 @@ const UserService = {
         }
     },
 
-    // ✅ Login User
     loginUser: async (googleUser: any) => {
         try {
-            const response = await fetch(`${API_URL}/login/`, {
+            const headers = new Headers()
+            headers.append("Content-Type", "application/json")
+            const response = await fetch(`${SERVER_URL}/api/auth/google-login`, {
                 method: "POST",
-                body: JSON.stringify({
-                    googleId: googleUser.id,
-                    email: googleUser.email,
-                    firstName: googleUser.givenName,
-                    lastName: googleUser.familyName,
-                    profilePicture: googleUser.photo,
-                })
+                headers,
+                body: JSON.stringify({ id_token: googleUser?.idToken })
             });
 
             const data = await response.json();
             if (data?.user?.token) {
-                await AsyncStorage.setItem("userToken", data.user.token);
+                await AsyncStorage.setItem("isIntroComplete", "false");
             }
             return data;
         } catch (error) {
-            console.error("Login failed:", error);
+            console.log(error)
             return null;
         }
     },
@@ -70,12 +65,11 @@ const UserService = {
     // ✅ Update User
     updateUser: async (userId: string, updateData: User) => {
         try {
-            const response = await fetch(`${API_URL}/${userId}`, {
-                method: "PUT",
+            const response = await fetch(`${SERVER_URL}/api/users/update/${userId}`, {
+                method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(updateData),
             });
-
             return await response.json();
         } catch (error) {
             console.error("Error updating user:", error);
@@ -86,7 +80,7 @@ const UserService = {
     // ✅ Delete User
     deleteUser: async (userId: string) => {
         try {
-            await fetch(`${API_URL}/${userId}`, {
+            await fetch(`${SERVER_URL}/${userId}`, {
                 method: "DELETE",
             });
 

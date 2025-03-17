@@ -1,13 +1,12 @@
 export function getRandomContinuousMonths(
-    data: { Date: string;[key: string]: number | string | null }[],
+    data: { DATE: string;[key: string]: number | string | null }[],
     column: string,
     monthCount: number = 10
 ): number[] {
     const groupedByMonth = new Map<string, number[]>();
     let lastValidValue: number | null = null;
-
     data.forEach((entry) => {
-        const date = new Date(entry.Date);
+        const date = new Date(entry.DATE);
         const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
         if (!groupedByMonth.has(key)) {
@@ -23,7 +22,6 @@ export function getRandomContinuousMonths(
 
         groupedByMonth.get(key)?.push(value as number);
     });
-
     const months = Array.from(groupedByMonth.keys()).sort();
     if (months.length < monthCount) {
         throw new Error(`Not enough months available to pick ${monthCount} continuous months.`);

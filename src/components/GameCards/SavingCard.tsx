@@ -4,16 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useDefaultStyles } from "../../hooks/useDefaultStyles";
 import { ThemedText } from "../ThemedText";
 import AntDesign from "react-native-vector-icons/AntDesign"
-import { addAsset, addTransaction, addAsset as assetSliceadd, updateAsset, updateAsset as updateAssetSlice, updateTransaction } from "../../store/AssetSlice";
+import { addAsset, addTransaction, addAsset as assetSliceadd, updateAsset, updateAsset as updateAssetSlice, updateTransaction } from "../../store/reducers/AssetSlice";
 import { Asset, Transaction } from "../../types/types";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store";
 import { InterestCalculator } from "../../utils/InterestCalculator";
 import { useThemeColor } from "../../hooks/useThemeColor";
-import { setCurrentAccountValue } from "../../store/AccountSlice";
+import { setCurrentAccountValue } from "../../store/reducers/AccountSlice";
 import InputElement from "../InputElement";
 import { calculatePercentage } from "../../utils/PercentCalculator";
-import { showToast } from "../../store/ToastSlicer";
+import { showToast } from "../../store/reducers/ToastSlicer";
 import { RatingBar } from "../Popup";
 type Props = {
     id: string,

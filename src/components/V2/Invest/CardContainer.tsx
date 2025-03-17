@@ -1,37 +1,40 @@
-import { View, StyleSheet } from "react-native";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../store";
+import { View, StyleSheet, ScrollView } from "react-native";
 import Card from "./PortfolioCards";
+import { Asset, Transaction } from "../../../types/types";
+import { ThemedText } from "../../ThemedText";
+import React from "react";
 
-export default function PortfolioContainer() {
-    const assets = useSelector((state: RootState) => state.assets?.assets);
-
+const PortfolioContainer = React.memo(({
+    masterLevel,
+}: {
+    masterLevel: Asset[]
+}) => {
     return (
-        <View style={styles.container}>
-            {assets?.map((item) => (
-                <View key={item?.id} style={styles.cardContainer}>
-                    <Card
-                        props={{
-                            investmentType: item?.assetType,
-                            interestRate: Number(item?.interestRate),
-                            icon: "bank",
-                            title: String(item?.name),
-                        }}
-                        profit={Number(item?.profit)}
-                        balance={item?.balance}
-                    />
+        <ScrollView contentContainerStyle={styles.container}>
+            {masterLevel?.length ? (
+                masterLevel.map((item) => (
+                    <View key={item?.assetId} style={styles.cardContainer}>
+                        <Card
+                            asset={item}
+                        />
+                    </View>
+                ))
+            ) : (
+                <View style={{ padding: 20, flex: 1, alignItems: "center", justifyContent: "center", height: "100%" }}>
+                    <ThemedText style={{ color: "gray", fontWeight: "bold" }}>No assets found</ThemedText>
                 </View>
-            ))}
-        </View>
+            )}
+        </ScrollView>
     );
-}
+})
+
+export default PortfolioContainer
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
         flexDirection: "row",
         flexWrap: "wrap",
-        justifyContent: "space-between", // Ensures even spacing
+        justifyContent: "space-between",
         gap: 10,
         alignItems: "center",
         paddingHorizontal: 10,

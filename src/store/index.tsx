@@ -1,27 +1,17 @@
 import { configureStore } from '@reduxjs/toolkit';
-import authReducer from './AuthSlice';
-import toastReducer from './ToastSlicer';
-import periodReducer from './PeriodSlice';
-import periodUpdaterMiddleware from './periodUpdater';
-import assetReducer from './AssetSlice';
-import accountSlicer from './AccountSlice';
-import fixedTimerSlicer from './Fixed_Income_ProgressSlice';
+import periodUpdaterMiddleware from './middlewares/periodUpdater';
+import rootReducer from './rootReducer';
+import { middlewareController } from './middlewares/middlewareController';
+import { navMiddleware } from './middlewares/navMiddlewares';
+import { FinanceApi } from '../services/api';
 
 const store = configureStore({
-    reducer: {
-        auth: authReducer,
-        toast: toastReducer,
-        progress: periodReducer,
-        assets: assetReducer,
-        account: accountSlicer,
-        Fixed_timerReducer: fixedTimerSlicer
-    },
+    reducer: rootReducer,
     middleware: (getDefaultMiddleware) => {
-        return getDefaultMiddleware().concat(periodUpdaterMiddleware)
+        return getDefaultMiddleware()
+            .concat(periodUpdaterMiddleware).concat(middlewareController(navMiddleware)).concat(FinanceApi.middleware);
     }
 });
-
-export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 
 export default store;

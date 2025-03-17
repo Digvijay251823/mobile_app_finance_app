@@ -8,15 +8,15 @@ import { data as datasets } from "../../data/LiquidAndArbitrage.json"
 import { Asset, Transaction } from '../../types/types';
 import { RootState } from '../../store';
 import { useDispatch, useSelector } from 'react-redux';
-import { addAsset, addTransaction, updateAsset, updateAsset as updateAssetSlice, updateTransaction } from "../../store/AssetSlice";
+import { addAsset, addTransaction, updateAsset, updateAsset as updateAssetSlice, updateTransaction } from "../../store/reducers/AssetSlice";
 import { ThemedText } from '../ThemedText';
 import { useDefaultStyles } from '../../hooks/useDefaultStyles';
 import { InterestCalculator } from '../../utils/InterestCalculator';
 import { useThemeColor } from '../../hooks/useThemeColor';
 import { calculatePercentage } from '../../utils/PercentCalculator';
 import useMonthlyData from '../../hooks/useMonthlyData';
-import { setCurrentAccountValue } from '../../store/AccountSlice';
-import { showToast } from '../../store/ToastSlicer';
+import { setCurrentAccountValue } from '../../store/reducers/AccountSlice';
+import { showToast } from '../../store/reducers/ToastSlicer';
 import { createSelector } from '@reduxjs/toolkit';
 import { RatingBar } from '../Popup';
 
@@ -96,8 +96,6 @@ const LiquidCard = ({ props }: { props: Props }) => {
 
     }, [month]);
 
-
-
     useEffect(() => {
         if (!data) return;
         let index = 0;
@@ -168,11 +166,13 @@ const LiquidCard = ({ props }: { props: Props }) => {
         } else {
             dispatch(
                 addAsset({
+                    id: props?.id,
                     levelId: "1",
                     assetId: props?.id,
                     assetType: props?.investmentType,
                     amountInvested: percentageAmount,
                     currentPeriod: month,
+                    period: month,
                     status: "Active",
                     transactionHistory: [newTransaction],
                     balance: percentageAmount, // Initial balance is set to the first deposit

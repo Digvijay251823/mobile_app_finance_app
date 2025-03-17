@@ -5,7 +5,7 @@ import { useDefaultStyles } from "../../hooks/useDefaultStyles";
 import { ThemedText } from "../ThemedText";
 import AntDesign from "react-native-vector-icons/AntDesign"
 // import { addAsset, updateAsset } from "../../services/getAssets";
-import { addAsset, addTransaction, deleteAsset, updateAsset, updateTransaction } from "../../store/AssetSlice";
+import { addAsset, addTransaction, deleteAsset, updateAsset, updateTransaction } from "../../store/reducers/AssetSlice";
 import { Asset, Transaction } from "../../types/types";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store";
@@ -13,8 +13,8 @@ import ProgressPie from "../PieProgress";
 import { useThemeColor } from "../../hooks/useThemeColor";
 import { InterestCalculator } from "../../utils/InterestCalculator";
 import { calculatePercentage } from "../../utils/PercentCalculator";
-import { setCurrentAccountValue } from "../../store/AccountSlice";
-import { showToast } from "../../store/ToastSlicer";
+import { setCurrentAccountValue } from "../../store/reducers/AccountSlice";
+import { showToast } from "../../store/reducers/ToastSlicer";
 import { createSelector } from "@reduxjs/toolkit";
 import { RatingBar } from "../Popup";
 
@@ -54,7 +54,6 @@ export default function FDCard({ props }: { props: Props }) {
     const assetDetails = useSelector((state: RootState) => masterAssetDetails(state, props?.investmentType, props?.id))
     const accountBalance = useSelector((state: RootState) => state?.account?.currentAccountValue)
     const dispatch = useDispatch()
-
     useEffect(() => {
         if (!assets || assets.length === 0) return;
         assets.map((asset: Asset) => {
@@ -65,7 +64,6 @@ export default function FDCard({ props }: { props: Props }) {
                     item?.rate,
                     "STABLE"
                 );
-                console.log(item)
                 const interest = interestCalculator.getCompoundInterest();
                 dispatch(updateTransaction({
                     assetId: asset?.assetId,

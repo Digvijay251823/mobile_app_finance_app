@@ -6,19 +6,18 @@ import DetailsMoneySpend from "./MoneySpend/MoneySpendDetailsModal";
 import { useDispatch, useSelector } from "react-redux";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { ThemedText } from "../../components/ThemedText";
-import { RootState } from "../../store"
+import { RootState } from "../../store/rootReducer"
 import { useNavigation } from "@react-navigation/native";
 import { useEffect, useRef, useState } from "react";
 import { SuccessScreenNavigationProp } from "../../navigation/types";
 import StockCardModal, { InfoCard } from "../../components/Popup";
 import InputElement from "../../components/InputElement";
-import { Text } from "react-native-svg";
 import { Transaction } from "../../types/types";
 import { calculatePercentage } from "../../utils/PercentCalculator";
-import { addAsset } from "../../store/AssetSlice";
+import { addAsset } from "../../store/reducers/AssetSlice";
 import SpendingScreen from "./MoneySpend/SpendDetails";
-import { setCurrentAccountValue } from "../../store/AccountSlice";
-import { showToast } from "../../store/ToastSlicer";
+import { setCurrentAccountValue } from "../../store/reducers/AccountSlice";
+import { showToast } from "../../store/reducers/ToastSlicer";
 import LottieView from "lottie-react-native";
 export default function Play() {
     const navigate = useNavigation<SuccessScreenNavigationProp>()

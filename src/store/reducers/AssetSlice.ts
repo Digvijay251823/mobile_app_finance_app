@@ -1,12 +1,12 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { getAssets, getAssetThunk, removeAsset, addAsset as storeAsset } from "../services/getAssets";
-import { updateAsset as updateAssetDetails } from "../services/getAssets";
-import { removeData } from "./storage";
-import { Asset } from "../types/types";
+import { getAssets, getAssetThunk, removeAsset, addAsset as storeAsset } from "../../services/getAssets";
+import { updateAsset as updateAssetDetails } from "../../services/getAssets";
+import { removeData } from "../storage";
+import { Asset } from "../../types/types";
 
 type Transaction = {
     assetId: string;
-    transactionId: string;
+    id: string;
     amount: number;
     currentPeriod: number;
     rate: number;
@@ -38,6 +38,7 @@ const assetSlice = createSlice({
             if (existingAsset) {
                 // Update existing asset
                 existingAsset.amountInvested = (existingAsset.amountInvested ?? 0) + Number(action?.payload?.amountInvested);
+                existingAsset.balance = (existingAsset.balance ?? 0) + Number(action?.payload?.balance);
                 existingAsset.transactionHistory.push(...action.payload.transactionHistory);
             } else {
                 console.log(action?.payload)
@@ -56,7 +57,7 @@ const assetSlice = createSlice({
             const asset = state.assets.find(a => a.assetId === action.payload.assetId);
             if (asset) {
                 asset.transactionHistory = asset.transactionHistory.map(transaction =>
-                    transaction.transactionId === action.payload.transaction.transactionId
+                    transaction.id === action.payload.transaction.id
                         ? { ...transaction, ...action.payload.transaction } // Update transaction
                         : transaction
                 );
@@ -66,7 +67,7 @@ const assetSlice = createSlice({
         addTransaction: (state, action: PayloadAction<{ assetId: string; transaction: Transaction }>) => {
             const asset = state.assets.find(a => a.assetId === action.payload.assetId);
             if (asset) {
-                asset.transactionHistory.push(action.payload.transaction);  // 🔥 Add transaction
+                asset.transactionHistory.push(action.payload.transaction);
             }
         },
         deleteAsset: (state, action: PayloadAction<string>) => {
@@ -84,7 +85,6 @@ const assetSlice = createSlice({
                 state.assets = assets
             }
         }
-
     },
     extraReducers: (builder) => {
         builder.addCase(getAssetThunk.fulfilled, (state, action) => {

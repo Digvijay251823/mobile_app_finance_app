@@ -7,7 +7,7 @@ import { ThemedText } from './ThemedText';
 import Entypo from 'react-native-vector-icons/Entypo';
 import { RootState } from '../store';
 import { useThemeColor } from '../hooks/useThemeColor';
-import { hideToast } from '../store/ToastSlicer';
+import { hideToast } from '../store/reducers/ToastSlicer';
 
 const Toast = () => {
     const dispatch = useDispatch()

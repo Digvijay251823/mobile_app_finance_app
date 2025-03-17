@@ -3,7 +3,7 @@ import { ThemedText } from "../../components/ThemedText";
 import { Controller, useForm } from "react-hook-form";
 import * as Yup from "yup"
 import { yupResolver } from "@hookform/resolvers/yup"
-import React, { forwardRef, useEffect, useImperativeHandle, useState } from "react";
+import { useEffect, useState } from "react";
 import { getData, storeData } from "../../store/storage";
 import { useDefaultStyles } from "../../hooks/useDefaultStyles";
 import { ThemedView } from "../../components/ThemedView";
@@ -19,46 +19,41 @@ const schema = Yup.object().shape({
 });
 const BasicInfo = ({ goToNextScreen }: { goToNextScreen?: () => void }) => {
     const [userDetails, setUserDetails] = useState<any>({})
+    const [userFetched, setUserFetched] = useState<any>({})
     const [isLoading, setIsLoading] = useState(false)
     const backgroundSelector = useThemeColor({ light: "rgb(254 215 170)", dark: "rgb(234 88 12)" }, "background")
     const { control, handleSubmit, formState: { errors }, reset, getValues } = useForm({
         resolver: yupResolver(schema),
         defaultValues: {
-            firstname: userDetails?.givenName ? userDetails?.givenName : "",
-            lastname: userDetails?.familyName ? userDetails?.familyName : "",
+            ...userDetails?.user,
         },
     });
 
     useEffect(() => {
         (async () => {
             const user = await getData("user_info");
-            if (user?.data?.user) {
+            setUserFetched(user)
+            if (user?.user) {
                 reset({
-                    firstname: user?.data?.user?.givenName || "",
-                    lastname: user?.data?.user?.familyName || "",
-                    age: user?.data?.user?.age || "",
-                    gender: user?.data?.user?.gender || "",
+                    firstname: user.user.firstName,
+                    lastname: user.user.lastName,
+                    age: user.user.age,
+                    gender: user.user.gender,
                 });
-                setUserDetails({
-                    firstname: user?.data?.user?.givenName || "",
-                    lastname: user?.data?.user?.familyName || "",
-                    age: user?.data?.user?.age || "",
-                    gender: user?.data?.user?.gender || "",
-                })
+                setUserDetails({ ...userFetched?.user })
             }
         })();
-    }, [reset]);  // Ensure reset is in dependency array
+    }, [reset]);
+
     const theme = useColorScheme()
     const defaultBorder = useDefaultStyles()
     const background = useThemeColor({ dark: "rgb(38 38 38)", light: "white" }, "background")
-
     async function submitHandler(formData: any) {
         try {
             setIsLoading(true);
-            const data = { ...formData, introComplete: true };
-            await storeData("user_info", JSON.stringify(data));
-            await UserService?.updateUser(userDetails?.id, data);
-            console.log(data)
+            const datatoStore = { ...userFetched?.user, age: formData?.age, gender: formData?.gender, introComplete: true }
+            await storeData("user_info", JSON.stringify(datatoStore));
+            await UserService?.updateUser(userDetails?.id, datatoStore);
             goToNextScreen?.();
         } catch (error) {
             console.error("Submission Error:", error);
@@ -98,7 +93,7 @@ const BasicInfo = ({ goToNextScreen }: { goToNextScreen?: () => void }) => {
                                     />
                                 )}
                             />
-                            {errors.firstname && <ThemedText style={Formstyles.errorText}>{errors.firstname.message}</ThemedText>}
+                            {errors.firstname && <ThemedText style={Formstyles.errorText}>{errors?.firstname?.message}</ThemedText>}
 
                             <Controller
                                 control={control}
@@ -115,7 +110,7 @@ const BasicInfo = ({ goToNextScreen }: { goToNextScreen?: () => void }) => {
                                     />
                                 )}
                             />
-                            {errors.lastname && <ThemedText style={Formstyles.errorText}>{errors.lastname.message}</ThemedText>}
+                            {errors.lastname && <ThemedText style={Formstyles.errorText}>{errors?.lastname?.message}</ThemedText>}
 
                         </View>
                     </View>
@@ -136,7 +131,7 @@ const BasicInfo = ({ goToNextScreen }: { goToNextScreen?: () => void }) => {
                                 />
                             )}
                         />
-                        {errors.age && <ThemedText style={Formstyles.errorText}>{errors.age.message}</ThemedText>}
+                        {errors.age && <ThemedText style={Formstyles.errorText}>{errors?.age?.message}</ThemedText>}
                     </View>
                     <View>
                         <ThemedText style={Formstyles.headerText}>Select Gender</ThemedText>
@@ -168,7 +163,7 @@ const BasicInfo = ({ goToNextScreen }: { goToNextScreen?: () => void }) => {
                             )}
                         />
 
-                        {errors.gender && <ThemedText style={Formstyles.errorText}>{errors.gender.message}</ThemedText>}
+                        {errors.gender && <ThemedText style={Formstyles.errorText}>{errors?.gender?.message}</ThemedText>}
                     </View>
                 </View>
             </ScrollView>
