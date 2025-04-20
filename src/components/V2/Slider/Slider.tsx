@@ -17,6 +17,8 @@ import { sound } from "../../../utils/SoundPlayer";
 import Entypo from "react-native-vector-icons/Entypo";
 import { ThemedView } from "../../ThemedView";
 import { useThemeColor } from "../../../hooks/useThemeColor";
+import CoinCollectionModal from "../../../assets/Animations/Sparks/CoinCollection";
+import { ThemedText } from "../../ThemedText";
 
 const { width } = Dimensions.get("window");
 
@@ -28,6 +30,7 @@ const Carousel: React.FC<MyCarouselProps> = ({ additionalScreens = [] }) => {
     const scrollX = useRef(new Animated.Value(0)).current;
     const flatListRef = useRef<FlatList<any>>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
+    const [isMoneyTransfered, setIsMoneyTransfered] = useState(false);
     const [introComplete, setIntroComplete] = useState(false);
     const background = useThemeColor({ dark: "rgb(31 41 55)", light: "white" }, "background");
     const arrowColors = useThemeColor({ dark: "white", light: "darkgray" }, "background");
@@ -53,12 +56,28 @@ const Carousel: React.FC<MyCarouselProps> = ({ additionalScreens = [] }) => {
             dispatch(setCurrentAccountValue(100000));
             dispatch(showToast({ type: "info", message: "Salary Credited To Your Account" }));
         } else if (currentIndex === data.length - 1) {
-            dispatch(setCurrentAccountValue(30000));
-            sound?.play();
+            setIsMoneyTransfered(true);
+
+            if (sound && sound.isLoaded() && typeof sound.play === "function") {
+                sound.play((success) => {
+                    if (!success) {
+                        console.log("Sound failed to play");
+                    }
+                });
+            } else {
+                console.log("Sound is not loaded yet");
+            }
+
             Vibration.vibrate(300);
-            dispatch(showToast({ type: "info", message: "You Left With ₹ 30000 after paying all your expenses" }));
         }
     }, [currentIndex]);
+
+    useEffect(() => {
+        if (!isMoneyTransfered) {
+            dispatch(setCurrentAccountValue(30000));
+        }
+    }, [isMoneyTransfered])
+
 
     const handleViewableItemsChanged = useCallback(({ viewableItems }: any) => {
         if (viewableItems.length > 0 && viewableItems[0].index !== null) {
@@ -69,11 +88,9 @@ const Carousel: React.FC<MyCarouselProps> = ({ additionalScreens = [] }) => {
     const goToSlide = (index: number) => {
         if (index >= 0 && index < data.length) {
             flatListRef.current?.scrollToIndex({ index, animated: true });
-            // setCurrentIndex(index); ❌ unnecessary
+            setCurrentIndex(index);
         }
     };
-
-
     return (
         <View style={styles.container}>
             <FlatList
@@ -89,9 +106,7 @@ const Carousel: React.FC<MyCarouselProps> = ({ additionalScreens = [] }) => {
                 onViewableItemsChanged={handleViewableItemsChanged}
                 viewabilityConfig={{ viewAreaCoveragePercentThreshold: 50 }}
             />
-
             <View style={styles.navigation}>
-                {/* Back Button */}
                 <TouchableOpacity
                     onPress={() => goToSlide(currentIndex - 1)}
                     disabled={currentIndex === 0}
@@ -100,19 +115,8 @@ const Carousel: React.FC<MyCarouselProps> = ({ additionalScreens = [] }) => {
                         currentIndex === 0 && styles.disabledButton,
                     ]}
                 >
-
                     {currentIndex !== 0 && <Entypo name="arrow-left" size={28} color={currentIndex === 0 ? background : arrowColors} />}
                 </TouchableOpacity>
-
-                {/* Skip to Last Button */}
-                <TouchableOpacity
-                    onPress={() => goToSlide(data.length - 1)}
-                    style={styles.skipButton}
-                >
-                    <Text style={[styles.skipText, { color: "gray", textDecorationLine: "underline" }]}>Skip to Main Part</Text>
-                </TouchableOpacity>
-
-                {/* Forward Button */}
                 <TouchableOpacity
                     onPress={() => goToSlide(currentIndex + 1)}
                     disabled={currentIndex === data.length - 1}
@@ -124,6 +128,7 @@ const Carousel: React.FC<MyCarouselProps> = ({ additionalScreens = [] }) => {
                     {currentIndex !== data.length - 1 && <Entypo name="arrow-right" size={28} color={currentIndex === data.length - 1 ? background : arrowColors} />}
                 </TouchableOpacity>
             </View>
+            <CoinCollectionModal isOpen={isMoneyTransfered} onClose={() => setIsMoneyTransfered(false)} />
         </View>
     );
 };

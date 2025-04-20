@@ -6,6 +6,7 @@ import { RootState } from "../../../store";
 import { useSelector } from "react-redux";
 import { ThemedText } from "../../../components/ThemedText";
 import { useThemeColor } from "../../../hooks/useThemeColor";
+import { useUser } from "../../../hooks/useUser";
 
 const portfolio = [
     { id: "1", stock: "AAPL", shares: 10, value: "$1500" },
@@ -23,7 +24,6 @@ const PortfolioScreen = () => {
                 <ThemedText style={[styles.headerTitle, { textAlign: "center" }]}>Portfolio</ThemedText>
             </View>
             <View style={styles.TableContainer}>
-                {/* Header Row */}
                 <View style={[styles.headerRow, { backgroundColor, borderBottomColor: defaultStyles?.borderGrayDefaultField?.borderBottomColor }]}>
                     <ThemedText style={styles.headerText}>Asset Name</ThemedText>
                     <ThemedText style={styles.headerText}>Balance</ThemedText>

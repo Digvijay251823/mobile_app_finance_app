@@ -10,6 +10,7 @@ import { useDefaultStyles } from '../hooks/useDefaultStyles';
 
 
 interface ProgressPieProps {
+    isShow: boolean;
     id: string
     size?: number;
     assetType: string;
@@ -24,6 +25,7 @@ interface ProgressPieProps {
 }
 
 const ProgressPie: React.FC<ProgressPieProps> = ({
+    isShow = false,
     id,
     size = 100,
     disable = true,
@@ -126,9 +128,9 @@ const ProgressPie: React.FC<ProgressPieProps> = ({
                         </ThemedText>
                     </View>
                 </View>
-                <TouchableOpacity onPress={Collect} disabled={disable}>
+                {isShow && <TouchableOpacity onPress={Collect} disabled={disable}>
                     <ThemedText style={styles.collectText}>collect</ThemedText>
-                </TouchableOpacity>
+                </TouchableOpacity>}
             </Animated.View>
         </View>
     );

@@ -14,7 +14,7 @@ export default function GameHeader({ level }: { level: number }) {
     const account = useSelector((state: RootState) => state.account)
     return (
         <ThemedView style={{ padding: 10, borderBottomColor: defaultColor?.borderGrayDefaultField?.borderBottomColor, borderBottomWidth: 2, backgroundColor: backgroundColor, paddingTop: 30 }}>
-            <ProgressBar disabled={false} />
+            {/* <ProgressBar disabled={false} /> */}
             <View style={{ flexDirection: "row", gap: 20 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 20 }}>
                     <View style={{ borderWidth: 1, height: 35, width: 35, alignItems: "center", justifyContent: "center", borderRadius: 40, borderColor: defaultColor?.block?.backgroundColor }}>
@@ -36,7 +36,6 @@ export default function GameHeader({ level }: { level: number }) {
                     </View>
                     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-
                             <ThemedText style={{ fontWeight: "500", fontSize: 15 }}>Total Income</ThemedText>
                         </View>
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>

@@ -36,7 +36,6 @@ const accountBalanceSlice = createSlice({
             const { assetId, type, amount } = action.payload;
             state.transactions.push(action.payload);
 
-            // Adjust balance based on transaction type
             if (type === "buy") {
                 state.currentAccountValue -= amount;  // Deduct on buy
             } else {

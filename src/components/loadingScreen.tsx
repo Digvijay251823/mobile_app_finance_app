@@ -16,8 +16,9 @@ const LoadingOverlay = () => {
             />
             <View style={{ gap: 1 }}>
                 <ThemedText style={{ textAlign: "center", fontWeight: "bold", fontSize: 30, margin: 10, lineHeight: 40 }}>Loading...</ThemedText>
-                <ThemedText style={{ textAlign: "center", fontWeight: "bold", fontSize: 24, margin: 20, lineHeight: 30, color: "gray" }}>"Hang tight, Captain!"
-                    "Your financial mission is loading..."</ThemedText>
+                <ThemedText style={{ textAlign: "center", fontWeight: "400", fontSize: 20, margin: 20, lineHeight: 30, color: "gray" }}>
+                    Financial freedom starts with knowledge. And you’re about to unlock it—one level at a time.
+                </ThemedText>
             </View>
         </ThemedView>
     );

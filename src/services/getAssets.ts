@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Asset } from "../types/types";
 import { createAsyncThunk } from "@reduxjs/toolkit";
+import { UserAssetInterface } from "../types/interfaces";
+import { AssetType } from "../store/actions/CompoundThunk";
 
 const ASSETS_KEY = "assets";
 
@@ -14,18 +16,18 @@ export const getAssetThunk = createAsyncThunk("assets/fetchAssets", async (asset
     return rawassets
 });
 
-export const getAsset = async (assetId: string) => {
-    const rawassets = await getAssets();
-    const asset = rawassets.find((asset: Asset) => asset.assetId === assetId);
-    return asset
-};
+// export const getAsset = async (assetId: string) => {
+//     const rawassets = await getAssets();
+//     const asset = rawassets.find((asset: Asset) => asset.assetId === assetId);
+//     return asset
+// };
 
 export const getAssetByType = async (assetType: string) => {
     const rawAssets = await getAssets()
     const asset = rawAssets.find((asset: Asset) => asset.assetType === assetType)
     return asset
 }
-export const addAsset = async (asset: Asset) => {
+export const addAsset = async (asset: AssetType) => {
     const assets = await getAssets();
     console.log(assets)
 
@@ -57,7 +59,7 @@ export const removeAssets = async () => {
     await AsyncStorage.removeItem("assets");
 };
 
-export const updateAsset = async (updatedAsset: Asset) => {
+export const updateAsset = async (updatedAsset: AssetType) => {
     let assets = await getAssets();
     assets = assets.map((asset: Asset) => asset.assetId === updatedAsset.assetId ? updatedAsset : asset);
     await AsyncStorage.setItem(ASSETS_KEY, JSON.stringify(assets));

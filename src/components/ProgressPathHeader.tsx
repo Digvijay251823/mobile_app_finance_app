@@ -18,17 +18,17 @@ const ProgressPathHeader = () => {
             <View style={styles.topIcons}>
                 <View style={styles.iconGroup}>
                     <FontAwesome6 name="fire" size={22} color="#ff8c00" />
-                    <ThemedText style={styles.counter}>8</ThemedText>
+                    <ThemedText style={styles.counter}>0</ThemedText>
                 </View>
 
                 <View style={styles.iconGroup}>
                     <FontAwesome6 name="gem" size={22} color="#00aaff" />
-                    <ThemedText style={styles.counter}>205</ThemedText>
+                    <ThemedText style={styles.counter}>0</ThemedText>
                 </View>
 
                 <View style={styles.iconGroup}>
                     <FontAwesome6 name="heart" size={22} color="#ff3333" />
-                    <ThemedText style={styles.counter}>5</ThemedText>
+                    <ThemedText style={styles.counter}>0</ThemedText>
                 </View>
             </View>
 

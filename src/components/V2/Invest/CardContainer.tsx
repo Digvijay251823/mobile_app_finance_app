@@ -1,13 +1,12 @@
 import { View, StyleSheet, ScrollView } from "react-native";
 import Card from "./PortfolioCards";
-import { Asset, Transaction } from "../../../types/types";
 import { ThemedText } from "../../ThemedText";
-import React from "react";
+import { AssetType } from "../../../store/actions/CompoundThunk";
 
-const PortfolioContainer = React.memo(({
+const PortfolioContainer = ({
     masterLevel,
 }: {
-    masterLevel: Asset[]
+    masterLevel: AssetType[]
 }) => {
     return (
         <ScrollView contentContainerStyle={styles.container}>
@@ -26,7 +25,7 @@ const PortfolioContainer = React.memo(({
             )}
         </ScrollView>
     );
-})
+}
 
 export default PortfolioContainer
 
@@ -42,5 +41,6 @@ const styles = StyleSheet.create({
     cardContainer: {
         width: "48%", // Adjust to fit 2 items per row
         marginBottom: 10, // Adds spacing between rows
+        minHeight: 100, // Ensures cards have a minimum height
     },
 });

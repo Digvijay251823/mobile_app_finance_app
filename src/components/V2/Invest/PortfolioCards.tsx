@@ -6,22 +6,12 @@ import LiquidArbitrage from "../assets/Liquid/Liquid";
 import Savings from "../assets/Saving/Savings";
 import { Text } from "react-native";
 import { useThemeColor } from "../../../hooks/useThemeColor";
-import { Asset, Transaction } from "../../../types/types";
-
-type Props = {
-    investmentType: "FD" | "SAVING" | "STOCK" | "GOLD" | "GRAINS" | "FOOD" | "ARBITRAGE" | "LIQUID",
-    interestRate: number,
-    icon: any,
-    title: string,
-    buttons?: { label: string, actionType: "BUY" | "SELL", action?: () => void }[]
-    id: string;
-};
-
+import { AssetType } from "../../../store/actions/CompoundThunk";
 
 const Card = React.memo(({
     asset,
 }: {
-    asset: Asset,
+    asset: AssetType,
 }) => {
     const defaultStyles = useDefaultStyles();
     const borderColor = defaultStyles.borderGrayDefaultField.borderBottomColor;
@@ -30,7 +20,7 @@ const Card = React.memo(({
     const headerBackground = useThemeColor({ dark: "rgb(154 52 18)", light: "rgb(254 215 170)" }, "background");
     return (
         <View>
-            <View style={[defaultStyles.defaultBox, { minWidth: 180 }]}>
+            <View style={[defaultStyles.defaultBox, { minWidth: 180, minHeight: 300 }]}>
                 <View style={[styles.cardHeader, { backgroundColor: headerBackground }]}>
                     <View style={[styles.shadingEffect, { backgroundColor: gameShadow }]} />
                     <Text style={[styles.cardTitle, { color: header }]}>{asset?.assetType}</Text>

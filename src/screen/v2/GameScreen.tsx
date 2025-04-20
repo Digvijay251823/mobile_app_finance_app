@@ -1,51 +1,55 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ThemedView } from "../../components/ThemedView";
 import GameHeader from "../../components/V2/Header";
 import SliderScreen from "../../components/V2/Slider/Slider";
 import LevelDetails from "../../components/V2/Slider/LevelDetails";
 import SpendDetails from "../../components/V2/Slider/SpendDetails";
 import AssetCardDetails from "../../components/V2/Slider/AssetCardDetail";
-import { Asset, Transaction } from "../../types/types";
 import InvestContainer from "../../components/V2/Invest/InvestContainer";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/rootReducer";
 import PortfolioContainer from "../../components/V2/Invest/CardContainer";
-import { pausePeriod, resumePeriod } from "../../store/reducers/PeriodSlice";
-import { useRoute } from "@react-navigation/native";
-import { TouchableOpacity, View } from "react-native";
+import { pausePeriod, resumePeriod, setPeriod } from "../../store/reducers/PeriodSlice";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { View } from "react-native";
 import { getRandomContinuousMonths } from "../../utils/DataProducer";
 import { assetDataManager } from "../../utils/AssetDataManager";
 import jsonData from "../../data/data.json"
 import { useUser } from "../../hooks/useUser";
-import { NavState, setCurrentNav, setEntryPoint, setNavData } from "../../store/reducers/navSlice";
-import { InterestCalculator } from "../../utils/InterestCalculator";
+import { setCurrentNav, setEntryPoint, setNavData } from "../../store/reducers/navSlice";
 import { useGetLevelDetailsQuery } from "../../services/api";
-import { addAsset, updateAsset } from "../../store/reducers/AssetSlice";
+import { updateAsset } from "../../store/reducers/AssetSlice";
 import LoadingOverlay from "../../components/loadingScreen";
-import { useLatestSelector } from "../../hooks/LatestNavSelector";
-import { ThemedText } from "../../components/ThemedText";
+import { AssetType } from "../../store/actions/CompoundThunk";
+import { compoundAssetThunk } from "../../store/actions/CompoundThunk";
+import { AppDispatch } from "../../store";
+import { storeData } from "../../store/storage";
+import ProfitLossModal from "../../components/V2/SummaryPopup";
+import { SuccessScreenNavigationProp } from "../../navigation/types";
+//debug SHA1 : 5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25
+//prod SHA1 : 89:A3:81:83:4E:22:6B:E7:FA:D1:15:E4:3E:07:FA:56:E2:FC:5B:6D
 
 export default function GameScreen() {
     const route = useRoute();
     const [isLoading, setIsLoading] = useState(true)
     const { level } = route.params as { level: string };
     const [introComplete, setIntroComplete] = useState(false)
-    const dispatch = useDispatch()
+    const [monthChange, setMonthChange] = useState(false)
+    const dispatch = useDispatch<AppDispatch>()
     const month = useSelector((state: RootState) => state?.progress?.current_month)
     const user: any = useUser()
     const { data } = useGetLevelDetailsQuery(level)
     const [levelsDetails, setLevelDetails] = useState<any>(data)
     const assetsRef = useRef<any>({})
-    const currentNav = useLatestSelector<NavState>((state) => state.navAssetReducer)
+    const navigate = useNavigation<SuccessScreenNavigationProp>()
     const assets = useSelector((state: RootState) => state?.assets?.assets)
-
     useEffect(() => {
         if (data) {
             setLevelDetails(data);
             assetsRef.current = data
             const interval = setInterval(() => {
                 setIsLoading(false)
-            }, 3000
+            }, 5000
             )
             return () => clearTimeout(interval);
         }
@@ -81,115 +85,59 @@ export default function GameScreen() {
                         setNavData({ assetId: asset.id, navData: existing?.data ?? [] }),
                         setCurrentNav({ assetId: asset.id, value: existing?.data?.[0] ?? 0 }),
                         setEntryPoint({ assetId: asset.id, value: existing?.data?.[0] ?? 0 }),
-                        dispatch(updateAsset({ assetId: asset?.id, entry: existing?.data[0] })),
+                        dispatch(updateAsset({ assetId: asset?.id, entry: existing?.data[0] ?? 0 })),
                         { type: "START_NAV_UPDATES", assetId: asset.id }
                     );
                 }
             }
-
-            // Execute all dispatches after loop
             navDataDispatches.forEach(dispatch);
         };
-
         initializeAssets();
     }, [levelsDetails]);
 
-    const handleCompound = () => {
-        assets?.map((asset) => {
-            if (!asset?.transactionHistory || asset?.transactionHistory?.length === 0) {
-                return asset;
-            }
-            let updatedTransactionHistory: Transaction[] = [];
-            let latestCompoundedValue = 0;
-            let totalInterestEarned = asset?.totalInterestEarned ?? 0;
-            let assetLevelInterest = 0;
-            let assetProfit = 0;
-
-            asset?.transactionHistory?.forEach((item) => {
-                console.log(item?.assetId)
-                let interest = 0;
-                if (["FD", "BOND", "SAVING"].includes(asset.assetType)) {
-                    const currentamount = item?.currentAmount ? item?.currentAmount : item?.amount;
-                    const interestCalculator = new InterestCalculator(
-                        currentamount,
-                        item?.rate,
-                        "STABLE"
-                    );
-                    interest = interestCalculator.getCompoundInterest();
-                    updatedTransactionHistory.push({
-                        ...item,
-                        entry: 0,
-                        exit: 0,
-                        currentAmount: interest,
-                    });
-                } else {
-                    const currentNAV = currentNav?.current[asset.id]?.currentNAV || 0;
-                    const firstEntry = currentNav?.current[asset.id]?.entry || 0;
-                    const previousNAV = asset?.previousNAV ?? 0;
-                    const entryPrice = month === 1 ? firstEntry : item?.entry || previousNAV;
-                    const exitPrice = item?.exit || currentNAV;
-                    console.log(currentNav)
-                    console.log(currentNAV)
-                    console.log(firstEntry)
-                    if (currentNAV === 0 || firstEntry === 0) return;
-                    const currentamount = item?.currentAmount ? item?.currentAmount : item?.amount;
-                    const interestCalculator = new InterestCalculator(
-                        currentamount,
-                        currentNAV,
-                        "LIQUID",
-                        entryPrice,
-                        exitPrice
-                    );
-                    interest = interestCalculator.getCompoundInterest();
-                    updatedTransactionHistory.push({
-                        ...item,
-                        entry: entryPrice,
-                        exit: exitPrice,
-                        currentAmount: interest,
-                    });
-                }
-                const profit = interest - (asset.amountInvested ?? 0);
-                totalInterestEarned += profit;
-                assetLevelInterest += interest;
-                assetProfit += profit;
-                latestCompoundedValue = interest;
-            });
-
-            dispatch(updateAsset({
-                ...asset,
-                compoundedValue: latestCompoundedValue,
-                profit: assetProfit,
-                totalInterestEarned,
-                balance: latestCompoundedValue,
-                transactionHistory: updatedTransactionHistory,
-            }))
-            return {
-                ...asset,
-                compoundedValue: latestCompoundedValue,
-                profit: assetProfit,
-                totalInterestEarned,
-                balance: latestCompoundedValue,
-                transactionHistory: updatedTransactionHistory,
-            };
+    function handlePauseOrClose() {
+        let totalAmount = 0;
+        assets?.map((item: AssetType) => {
+            totalAmount += item?.balance ?? 0,
+                dispatch(updateAsset({ ...item, balance: 0, amountInvested: 0, profit: 0 }))
         })
-    };
+        dispatch(pausePeriod())
+        dispatch(setPeriod(1))
+        navigate?.goBack()
+    }
+    useEffect(() => {
+        if (levelsDetails?.duration !== month) {
+            if (introComplete) {
+                setIntroComplete(false)
+                dispatch(pausePeriod())
+            }
+            if (monthChange) {
+                setMonthChange(false)
+            }
+        } else {
+            navigate.navigate("success", {
+                timeTaken: 120,
+                correctAnswers: 5,
+                xpEarned: 50,
+            });
+        }
+    }, [month])
 
     useEffect(() => {
         if (introComplete) {
             dispatch(resumePeriod())
-            if (month > 1) {
-                handleCompound()
-            }
         }
     }, [introComplete])
 
-    function handleSubmit(updatedAssets: Asset[]) {
+    async function handleSubmit(updatedAssets: AssetType[], assetsPercentage?: Record<string, string>) {
         if (!assetsRef?.current?.assets) return;
-        assetsRef.current = { ...levelsDetails, assets: updatedAssets }
-        updatedAssets?.forEach((item) => dispatch(addAsset(item)))
-        setLevelDetails((prev: any) => ({ ...prev, assets: updatedAssets }))
-        setIntroComplete(true)
-
+        assetsRef.current = { ...levelsDetails, assets: updatedAssets };
+        for (const asset of updatedAssets) {
+            const percent = assetsPercentage?.[asset?.assetId];
+            await storeData(asset?.assetId, `${percent}`);
+            await dispatch(compoundAssetThunk(asset));
+        }
+        setIntroComplete(true);
     }
 
     const renderContent = useMemo(() => {
@@ -218,14 +166,24 @@ export default function GameScreen() {
             />
         );
     }, [levelsDetails, introComplete, assets, handleSubmit]);
+
+    const totalProfit = assets
+        .filter(asset => asset.profit > 0)
+        .reduce((sum, asset) => sum + asset.totalInterestEarned, 0);
+
+    const totalLoss = assets
+        .filter(asset => asset.profit < 0)
+        .reduce((sum, asset) => sum + asset.totalInterestEarned, 0);
+
+
     return (
         <ThemedView style={{ flex: 1, paddingTop: 40 }}>
             <View style={{ paddingHorizontal: 20 }}>
-                <GameHeader />
+                <GameHeader level_period={levelsDetails?.duration} handlePauserOrClose={handlePauseOrClose} setNextMonth={() => setMonthChange(true)} />
             </View>
             {renderContent}
             {isLoading && <LoadingOverlay />}
-            <TouchableOpacity onPress={handleCompound}><ThemedText>something </ThemedText></TouchableOpacity>
+            {introComplete && month !== 1 && <ProfitLossModal visible={true} onClose={() => console.log("closed")} totalProfit={String(totalProfit)} totalLoss={String(totalLoss)} assets={assets} />}
         </ThemedView>
     )
 }

@@ -4,6 +4,7 @@ import { incrementPeriod } from "../reducers/PeriodSlice"; // ✅ Import increme
 import { InterestCalculator } from "../../utils/InterestCalculator";
 import { Asset, Transaction } from "../../types/types";
 import { RootState } from "../rootReducer";
+import { UserAssetInterface } from "../../types/interfaces";
 
 export const compoundingMiddleware = createListenerMiddleware();
 
@@ -11,18 +12,16 @@ compoundingMiddleware.startListening({
     actionCreator: incrementPeriod,
     effect: async (action, { getState, dispatch }) => {
         const state = getState() as RootState;
-        const assets = state.assets.assets as Asset[];
-        const nav = state.navAssetReducer.assets;
-        assets.forEach((asset: Asset) => {
+        const assets = state.assets.assets as UserAssetInterface[];
+        const nav = state.navAssetReducer
+        assets.forEach((asset: UserAssetInterface) => {
             if (!asset.transactionHistory) return;
             asset.transactionHistory.forEach((item) => {
                 const navData = nav[asset.assetId];
                 const currentNAV = navData?.currentNAV ?? 0;
                 const previousNAV = navData?.previousNAV ?? 0;
-
                 let entryPrice = item.entry || previousNAV;
                 let exitPrice = item.exit || currentNAV;
-
 
                 if (["FD", "BOND", "SAVING"].includes(asset.assetType)) {
 

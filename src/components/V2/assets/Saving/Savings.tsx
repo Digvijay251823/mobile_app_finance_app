@@ -4,29 +4,30 @@ import { Asset } from "../../../../types/types";
 import { RootState } from "../../../../store/rootReducer"
 import { ThemedText } from "../../../ThemedText";
 import { createSelector } from "@reduxjs/toolkit";
+import { UserAssetInterface } from "../../../../types/interfaces";
+import { AssetType } from "../../../../store/actions/CompoundThunk";
 
 const masterAssetDetails = createSelector(
     (state: RootState) => state.assets?.assets, // First input selector
     (_: RootState, investmentType: string) => investmentType, // Second input selector
     (_: RootState, __: string, assetId: string) => assetId, // Third input selector (fix)
-    (assets: Asset[], investmentType: string, assetId: string) =>
-        assets?.find((item: Asset) => item?.assetType === investmentType && item?.assetId === assetId)
+    (assets: AssetType[], investmentType: string, assetId: string) =>
+        assets?.find((item: AssetType) => item?.assetType === investmentType && item?.assetId === assetId)
 );
-const Savings = ({ asset }: { asset: Asset }) => {
-    const assetDetails = useSelector((state: RootState) => masterAssetDetails(state, asset?.assetType, asset?.assetId))
+const Savings = ({ asset }: { asset: AssetType }) => {
     return (
         <View>
             <View style={styles.infoItem}>
                 <ThemedText style={styles.label}>invested:</ThemedText>
-                <ThemedText style={styles.value}>₹ {asset.amountInvested ? asset.amountInvested > 0 ? Number(asset.amountInvested).toFixed(0) : asset.amountInvested : 0}</ThemedText>
+                <ThemedText style={styles.value}>₹ {asset?.amountInvested ? asset.amountInvested > 0 ? Number(asset.amountInvested).toFixed(0) : asset.amountInvested : 0}</ThemedText>
             </View>
             <View style={styles.infoItem}>
                 <ThemedText style={styles.label}>balance:</ThemedText>
-                <ThemedText style={styles.value}>₹ {asset?.balance && !isNaN(asset?.balance) ? asset?.balance > 0 ? Number(assetDetails?.balance).toFixed(0) : assetDetails?.balance : 0}</ThemedText>
+                <ThemedText style={styles.value}>₹ {Number(asset.balance).toFixed(0)}</ThemedText>
             </View>
             <View style={styles.infoItem}>
                 <ThemedText style={styles.label}>Net Profit:</ThemedText>
-                <ThemedText style={styles.value}>₹ {assetDetails?.balance && asset.amountInvested < assetDetails?.balance ? (assetDetails?.balance - asset.amountInvested).toFixed(0) : 0}</ThemedText>
+                <ThemedText style={styles.value}>₹ {Number(asset.totalInterestEarned).toFixed(2)}</ThemedText>
             </View>
         </View>
     )

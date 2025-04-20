@@ -12,18 +12,15 @@ export const navMiddleware: Middleware<{}, RootState> = (store) => (next) => (ac
 
     if (isProgressActive) {
         const navState = state.navAssetReducer;
-
         Object.entries(navState).forEach(([assetId, assetData]) => {
             const navData = assetData?.navData ?? [];
-
-            // Only start interval if not already started and navData exists
             if (!intervals[assetId] && navData.length > 0) {
                 let index = assetData.index ?? 0;
 
                 intervals[assetId] = setInterval(() => {
                     const current = navData[index];
                     const previous = navData[index - 1] ?? 0;
-
+                    console.log(current)
                     if (index < navData.length) {
                         store.dispatch(setNavIndex({ assetId, index }));
                         store.dispatch(setCurrentNav({ assetId, value: current }));
@@ -38,7 +35,6 @@ export const navMiddleware: Middleware<{}, RootState> = (store) => (next) => (ac
             }
         });
     } else {
-        // If progress is disabled, clear all intervals
         Object.keys(intervals).forEach((assetId) => {
             clearInterval(intervals[assetId]);
             delete intervals[assetId];

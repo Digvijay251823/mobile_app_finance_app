@@ -1,11 +1,10 @@
-
-import React, { useState, useEffect } from 'react';
-import { View, Text, Animated, StyleSheet } from 'react-native';
+import { useState, useEffect } from 'react';
+import { View, Animated, StyleSheet } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { ThemedText } from './ThemedText';
 import Entypo from 'react-native-vector-icons/Entypo';
-import { RootState } from '../store';
+import { RootState } from '../store/rootReducer';
 import { useThemeColor } from '../hooks/useThemeColor';
 import { hideToast } from '../store/reducers/ToastSlicer';
 
@@ -14,10 +13,9 @@ const Toast = () => {
     const [fadeAnim] = useState(new Animated.Value(0)); // Initial opacity 0
     const toastState = useSelector((state: RootState) => state.toast)
     const themeColor = useThemeColor({ dark: toastState?.type === "success" ? "rgb(5 46 22)" : toastState.type === "error" ? "rgb(159 18 57)" : "rgb(30 58 138)", light: toastState?.type === "success" ? "rgb(220 252 231)" : toastState.type === "error" ? "rgb(255 228 230)" : "rgb(219 234 254)" }, 'background')
-    console.log(toastState)
+
     useEffect(() => {
         if (toastState.isVisible) {
-            // Fade in
             Animated.timing(fadeAnim, {
                 toValue: 1,
                 duration: 500,

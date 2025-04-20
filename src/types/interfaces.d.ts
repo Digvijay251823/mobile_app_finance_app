@@ -80,6 +80,7 @@ export interface LevelInterface {
 
 export interface UserAssetInterface {
     id: string;
+    assetId: string;
     name: string;
     assetType: string;
     interestRate: number;
@@ -88,10 +89,17 @@ export interface UserAssetInterface {
     sellPrice: number;
     profit: number;
     nav: number;
+    period: number;
+    currentPeriod: number;
+    totalInterestEarned: number;
+    compoundedValue: number;
+    remainingPeriods: number;
+    available_periods: number[]
     units: number;
+    entry: number;
     balance: number;
-    startDate: Date;
-    maturityDate?: Date;
+    startDate: number;
+    maturityDate?: number;
     status: string;
     assets: AssetEntity[]; // Assuming OneToMany correctly returns array
     transactionHistory: TransactionEntity[];
@@ -119,22 +127,24 @@ export interface UserLevelInterface {
 }
 
 export interface TransactionInterface {
-    id: string;
-    user: UserEntity;
+    id?: string;
+    user?: UserEntity;
     scenario?: ScenarioEntity;
-    asset: UserAssetEntity;
-    type: "BUY" | "SELL" | "DIVIDEND" | "INTEREST";
-    entry: number;
-    exit: number;
-    profit: number;
-    rate: number;
-    amount: number;
-    quantity: number;
-    period: number;
-    pricePerUnit: number;
-    timestamp: Date;
-    createdAt: Date;
-    updatedAt: Date;
+    asset?: UserAssetEntity;
+    type?: "BUY" | "SELL" | "DIVIDEND" | "INTEREST";
+    entry?: number;
+    exit?: number = 0;
+    profit?: number;
+    rate?: number;
+    currentAmount: number;
+    amount?: number;
+    quantity?: number;
+    compoundedValue?: number;
+    period?: number;
+    pricePerUnit?: number;
+    timestamp?: string;
+    createdAt?: string;
+    updatedAt?: string;
 }
 
 export interface RankInterface {

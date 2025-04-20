@@ -5,10 +5,10 @@ import { useSelector } from "react-redux";
 import { ThemedText } from "./ThemedText";
 import { RootState } from "../store/rootReducer";
 
-export default function ProgressBar({ disabled }: { disabled: boolean }) {
+export default function ProgressBar({ level_period, disabled, setnextMonth }: { level_period: number, disabled: boolean, setnextMonth: () => void }) {
     const totalTime = 30 * 1000;
     const updateInterval = 500;
-    const partitions = 10;
+    const partitions = level_period;
     const period = useSelector((state: RootState) => state.progress);
     const [progress, setProgress] = useState(0);
 
@@ -19,11 +19,14 @@ export default function ProgressBar({ disabled }: { disabled: boolean }) {
         const interval = setInterval(() => {
             elapsed += updateInterval;
             setProgress(Math.min(elapsed / totalTime, 1));
+            if (Math.min(elapsed / totalTime, 1) >= 0.95) {
+                setnextMonth()
+            }
         }, updateInterval);
 
         const timeout = setTimeout(() => {
             clearInterval(interval);
-            setProgress(0); // clean reset after a cycle
+            setProgress(0);
         }, totalTime);
 
         return () => {
@@ -34,8 +37,8 @@ export default function ProgressBar({ disabled }: { disabled: boolean }) {
 
     return (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <ThemedText style={{ fontFamily: "FredokaSemiBold", fontWeight: "bold", fontSize: 15 }}>
-                {period?.current_month} Month of 1 Year
+            <ThemedText style={{ fontFamily: "FredokaSemiBold", fontWeight: "bold", fontSize: 13 }}>
+                {period?.current_month} Month of {partitions % 12 === 0 ? `${partitions / 12} Year` : `${partitions} Month`}
             </ThemedText>
 
             <View style={{ position: "relative" }}>

@@ -1,12 +1,9 @@
 import { useNavigation } from "@react-navigation/native";
-import { TouchableOpacity, View } from "react-native";
-import Svg, { G, Path, Rect } from "react-native-svg";
+import Svg, { G, Path } from "react-native-svg";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useThemeColor } from "../hooks/useThemeColor";
-import GWithPopup from "./GPath";
 import { useUser } from "../hooks/useUser";
 import { useGetLevelsQuery } from "../services/api";
-import { LevelInterface, UserLevelInterface } from "../types/interfaces";
 
 type RootStackParamList = {
     game: { level: number }; // Define the "game" route with no params
@@ -14,8 +11,6 @@ type RootStackParamList = {
 };
 
 type NavigationProps = NativeStackNavigationProp<RootStackParamList, "game">;
-
-// onPressIn={() => navigate.navigate("game", { level: 1 })}
 const levels = [
     <G>
         <Path d="M70 457.343C70 472.444 54.33 484.685 35 484.685C15.67 484.685 0 472.444 0 457.343C0 442.242 15.67 430 35 430C54.33 430 70 442.242 70 457.343Z" fill="#F58024" />

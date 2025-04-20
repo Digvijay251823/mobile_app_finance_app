@@ -3,20 +3,18 @@ import Entypo from "react-native-vector-icons/Entypo"
 import { ThemedText } from "../ThemedText";
 import ProgressBar from "../../components/ProgressBar";
 import { useThemeColor } from "../../hooks/useThemeColor";
-import { useNavigation } from "@react-navigation/native";
 import { useDefaultStyles } from "../../hooks/useDefaultStyles";
 import { RootState } from "../../store/rootReducer";
 import { useSelector } from "react-redux";
 
-export default function GameHeader() {
+const GameHeader = ({ level_period, handlePauserOrClose, setNextMonth }: { level_period: number, handlePauserOrClose: () => void, setNextMonth: () => void }) => {
     const Backgroundcolor = useThemeColor({ dark: " rgb(154 52 18)", light: "rgb(254 215 170)" }, "background")
     const defaultColor = useDefaultStyles()
-    const navigate = useNavigation()
     const accountValue = useSelector((state: RootState) => state.account.currentAccountValue)
     return (
         <View>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                <TouchableOpacity onPress={() => navigate?.goBack()}>
+                <TouchableOpacity onPress={handlePauserOrClose}>
                     <Entypo name="cross" size={44} color={defaultColor?.borderGrayDefaultField?.borderBottomColor} />
                 </TouchableOpacity>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flex: 1, paddingHorizontal: 10, backgroundColor: Backgroundcolor, paddingVertical: 5, borderRadius: 10 }}>
@@ -28,7 +26,8 @@ export default function GameHeader() {
                     </ThemedText>
                 </View>
             </View>
-            <ProgressBar disabled={false} />
+            <ProgressBar level_period={level_period} disabled={false} setnextMonth={() => setNextMonth()} />
         </View>
     )
 }
+export default GameHeader

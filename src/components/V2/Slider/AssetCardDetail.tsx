@@ -10,7 +10,7 @@ export default function AssetCardDetails({ assets }: { assets: UserAssetInterfac
     return (
         <ThemedView key={assets.id} style={{ height: "100%", width: "90%" }}>
             <ThemedText style={{ textAlign: "center", fontWeight: "bold", fontSize: 30 }}>
-                Asset Details
+                Asset Card
             </ThemedText>
             <ThemedView style={{ alignItems: 'center', justifyContent: "center", flex: 1 }}>
                 <View style={[{ backgroundColor: background, marginTop: 10, padding: 20, marginHorizontal: 20, gap: 20 }, styles?.cardInfo]}>
@@ -20,12 +20,6 @@ export default function AssetCardDetails({ assets }: { assets: UserAssetInterfac
                         <RatingBar label="Reward" value={assets?.reward} activeColor="#FF8C00" />
                         <RatingBar label="Liquidity" value={assets?.liquidity} activeColor="#FFD700" />
                         <RatingBar label="Tax" value={assets?.taxation} activeColor="gray" />
-                    </View>
-                    <View>
-                        <ThemedText style={{ fontSize: 18, fontWeight: "bold" }}>Advantages:</ThemedText>
-                        <ThemedText style={{ color: "green" }}>• {assets?.advantages}</ThemedText>
-                        <ThemedText style={{ fontSize: 18, fontWeight: "bold" }}>Disadvantages:</ThemedText>
-                        <ThemedText style={{ color: "red" }}>• {assets?.disadvantages}</ThemedText>
                     </View>
                 </View>
             </ThemedView>

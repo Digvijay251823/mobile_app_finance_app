@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import * as Progress from 'react-native-progress';
-import { useSelector } from 'react-redux';
 import { useDefaultStyles } from '../../../../hooks/useDefaultStyles';
 import { ThemedText } from '../../../ThemedText';
-import { RootState } from '../../../../store/rootReducer';
+import { showToast } from '../../../../store/reducers/ToastSlicer';
+import { useDispatch } from 'react-redux';
 
 interface ProgressPieProps {
     id: string
@@ -12,6 +12,7 @@ interface ProgressPieProps {
     assetType: string;
     disable?: boolean;
     strokeWidth?: number;
+    current_period: number;
     hovered: boolean;
     duration?: number;
     backgroundColor?: string;
@@ -24,10 +25,9 @@ const ProgressPie: React.FC<ProgressPieProps> = ({
     id,
     size = 100,
     disable = false,
-    name,
-    assetType,
     hovered = false,
     strokeWidth = 10,
+    current_period = 1,
     duration = 0,
     backgroundColor = '#ddd',
     collectHandler,
@@ -35,12 +35,14 @@ const ProgressPie: React.FC<ProgressPieProps> = ({
 }) => {
     const defaultStyles = useDefaultStyles()
     const scaleAnim = useRef(new Animated.Value(1)).current;
-    const [progress, setProgress] = useState(1);
-    useEffect(() => {
-        const totalTime = 30000 * duration; // Total duration in milliseconds
-        const intervalTime = 1000; // Update every second
-        let elapsedTime = 0;
+    const dispatch = useDispatch();
+    const [progress, setProgress] = useState(current_period ? current_period === duration ? 0 : current_period / 30000 : 1);
 
+    useEffect(() => {
+        if (current_period >= duration) return;
+        const totalTime = current_period > 0 ? 30000 * duration - current_period : 30000 * duration;
+        const intervalTime = 1000;
+        let elapsedTime = current_period ? current_period * 30000 : 0;
         const timer = setInterval(() => {
             elapsedTime += intervalTime;
             const newProgress = Math.max(1 - elapsedTime / totalTime, 0);
@@ -48,12 +50,19 @@ const ProgressPie: React.FC<ProgressPieProps> = ({
             if (newProgress === 0) {
                 clearInterval(timer);
             }
-        }, intervalTime); // Run every second
+        }, intervalTime);
 
         return () => clearInterval(timer);
-    }, [duration]);
+    }, [duration, current_period]);
 
-
+    function handleCleanProgress() {
+        collectHandler(id)
+        if (progress === 0) {
+            setProgress(1)
+        } else {
+            dispatch(showToast({ message: "Do you want to collect the amount youll have to pay penalty", type: "error" }))
+        }
+    }
     return (
         <View style={styles.mainContainer}>
             <Animated.View
@@ -73,7 +82,7 @@ const ProgressPie: React.FC<ProgressPieProps> = ({
                         </ThemedText>
                     </View>
                 </View>
-                <TouchableOpacity onPress={() => collectHandler(id)} disabled={disable}>
+                <TouchableOpacity onPress={() => handleCleanProgress()} disabled={disable}>
                     <ThemedText style={styles.collectText}>collect</ThemedText>
                 </TouchableOpacity>
             </Animated.View>

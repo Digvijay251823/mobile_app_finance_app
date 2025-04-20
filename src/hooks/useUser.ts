@@ -9,10 +9,10 @@ export const useUser = () => {
 
     const loadUser = async () => {
         try {
-            const stored = await getData('user_info');
+            // const stored = await getData('user_info');
             const keychain = await Keychain.getGenericPassword()
             if (keychain) {
-                const parsed: User = JSON.parse(stored);
+                const parsed: User = JSON.parse(keychain?.password);
                 setUser(parsed);
             }
         } catch (err) {
@@ -23,7 +23,7 @@ export const useUser = () => {
     }
     useEffect(() => {
         loadUser();
-    }, [loadUser]);
+    }, []);
 
     return { user, loading, refreshUser: loadUser };
 };

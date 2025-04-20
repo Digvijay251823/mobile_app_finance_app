@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View, TextInput, TouchableOpacity } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../store/rootReducer";
@@ -9,7 +9,9 @@ import ProgressPie from "../../PieProgress";
 import { useThemeColor } from "../../../hooks/useThemeColor";
 import { showToast } from "../../../store/reducers/ToastSlicer";
 import { calculatePercentage } from "../../../utils/PercentCalculator";
-import { TransactionInterface } from "../../../types/interfaces";
+import { TransactionInterface, UserAssetInterface } from "../../../types/interfaces";
+import { AssetType } from "../../../store/actions/CompoundThunk";
+import { getData, storeData } from "../../../store/storage";
 
 
 interface InputConfProps {
@@ -20,14 +22,14 @@ interface InputConfProps {
     availablePeriods?: number[];
     period: number;
     assetName: string;
-    onChangeValue: (value: number, assetid: string, asset: Asset) => void
+    onChangeValue: (value: number, assetid: string, asset: AssetType) => void
 }
 
 
 const selectFilteredAssets = createSelector(
     (state: RootState) => state.assets.assets, // Ensure this returns Asset[]
     (_: RootState, assetType: string) => assetType,
-    (assets, assetType) => assets.filter((asset: Asset) => asset.assetType === assetType) // Ensure assets have full Asset type
+    (assets, assetType) => assets.filter((asset: AssetType) => asset.assetType === assetType) // Ensure assets have full Asset type
 );
 
 export default function InputConf({ id, assetId, assetType, availablePeriods, assetName, onChangeValue, interestRate, period }: InputConfProps) {
@@ -42,60 +44,109 @@ export default function InputConf({ id, assetId, assetType, availablePeriods, as
     const accountBalance = useSelector((state: RootState) => state.account.currentAccountValue)
     const month = useSelector((state: RootState) => state.progress.current_month)
     const dispatch = useDispatch()
+    const [warning, setWarning] = useState(false)
 
-    function onInputChange(assetId: string, AmountInvested: number, investmentType: "FD" | "SAVING" | "STOCK" | "GOLD" | "GRAINS" | "FOOD" | "ARBITRAGE" | "LIQUID", period: number, currentPeriod: number) {
-        const availableAssetId = assetType === "FD" ? selectedOption : assetId;
-        const assetDetails = assets?.find((item) => item.assetId === assetId);
-        const transactionCount = assetDetails?.transactionHistory?.length ?? 0;
+    useEffect(() => {
+        (async () => {
+            const assetInput = await getData(assetId ?? selectedOption)
+            console.log(assetInput)
+            if (assetInput) {
+                setInputValue(assetInput)
+            }
+        })()
+    }, [assetId, selectedOption])
+
+    function onInputChange(
+        assetId: string,
+        AmountInvested: number,
+        investmentType: "FD" | "SAVING" | "STOCK" | "GOLD" | "GRAINS" | "FOOD" | "ARBITRAGE" | "LIQUID",
+        period: number,
+        currentPeriod: number
+    ) {
+        const availableAssetId = investmentType === "FD" ? selectedOption : assetId;
+        const assetDetails = assets?.find((item) => item.assetId === availableAssetId);
+        const transactionHistory = assetDetails?.transactionHistory || [];
         const percentageAmount = calculatePercentage(30000, Number(AmountInvested));
         if (!accountBalance || accountBalance < percentageAmount) {
             dispatch(showToast({ message: "Insufficient balance!", type: "error" }));
             return;
         }
 
-        const newTransaction: Partial<TransactionInterface> = {
-            asset: String(availableAssetId),
-            id: String(transactionCount + 1),
-            amount: percentageAmount,
-            profit: 0,
-            entry: 0,
-            exit: 0,
-            rate: interestRate,
-            period: currentPeriod, // Ensure this is set correctly (e.g., "January")
-            type: "BUY",
-        };
+        const existingTransactionIndex = transactionHistory.findIndex(
+            (txn) => txn.currentPeriod === month
+        );
 
-        const asset: any = {
-            levelId: assetDetails?.levelId,
+
+        let updatedTransactionHistory: any = [...transactionHistory];
+        if (existingTransactionIndex !== -1) {
+            const existingTransaction = updatedTransactionHistory[existingTransactionIndex];
+            updatedTransactionHistory[existingTransactionIndex] = {
+                ...existingTransaction,
+                amount: existingTransaction.amount + percentageAmount,
+                currentAmount: existingTransaction.amount + percentageAmount,
+                rate: interestRate,
+            };
+        } else {
+            const newTransaction: Partial<TransactionInterface> = {
+                asset: String(availableAssetId),
+                id: String(transactionHistory.length + 1),
+                amount: percentageAmount,
+                profit: 0,
+                entry: 0,
+                exit: 0,
+                rate: interestRate,
+                currentAmount: percentageAmount,
+                period: month,
+                type: "BUY"
+            };
+            updatedTransactionHistory.push(newTransaction);
+        }
+        const asset: AssetType = {
+            level: assetDetails?.level,
             id: id,
             assetId: String(availableAssetId),
             assetType: investmentType,
-            amountInvested: percentageAmount,
-            period: selectedPeriod,
-            currentPeriod: currentPeriod,
-            status: "ACTIVE",
-            transactionHistory: [newTransaction],
+            amountInvested: assetDetails ? assetDetails?.amountInvested + percentageAmount : percentageAmount,
+            period: Number(selectedPeriod),
+            currentPeriod: month,
+            entry: assetDetails?.entry ?? 0,
+            transactionHistory: updatedTransactionHistory,
             totalInterestEarned: 0,
             compoundedValue: 0,
-            risk: 0, reward: 0, liquidity: 0, taxation: 0
-        }
-        onChangeValue(AmountInvested, assetId, asset)
+            startDate: month,
+            maturityDate: month + Number(selectedPeriod),
+            risk: 0,
+            reward: 0,
+            liquidity: 0,
+            taxation: 0,
+            balance: assetDetails ? assetDetails?.balance + percentageAmount : percentageAmount,
+            assets: [],
+            remainingPeriods: month - period,
+            interestRate: 0,
+            profit: 0,
+            name: "",
+            available_periods: []
+        };
+        onChangeValue(AmountInvested, assetId, asset);
+
     }
+
     return (
         <View style={{ alignItems: "center", width: "100%", justifyContent: "center", padding: 10, marginHorizontal: "auto", backgroundColor: backgroundColor, borderRadius: 20 }}>
             <ThemedText style={{ fontWeight: "bold" }}>{assetName}</ThemedText>
             {assetType === "FD" ? (
                 <View style={{ alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-                    <View style={{ flexDirection: "row", gap: 30 }}>
+                    <View style={{ flexDirection: "row", gap: 30, borderWidth: warning ? 2 : 0, borderColor: warning ? "red" : "" }}>
                         {availablePeriods?.map((period) => (
                             <TouchableOpacity
                                 key={period}
-                                onPress={() => { setSelectedOption(`${assetType}-${period}`); setSelectedPeriod(period) }}
+                                onPress={() => { setSelectedOption(`${assetType}-${period}`); setSelectedPeriod(period); setWarning(false) }}
                             >
-                                <ProgressPie assetType={assetType} id={`${assetType}-${period}`} collectHandler={(id: string) => console.log(id)} size={80} duration={period} name={`${assetType}-${period}`} backgroundColor={progressBackground} progressColor={progressTint} hovered={selectedOption === `${assetType}-${period}`} disable={true} />
+                                <ProgressPie isShow={false} assetType={assetType} id={`${assetType}-${period}`} collectHandler={(id: string) => console.log(id)} size={80} duration={period} name={`${assetType}-${period}`} backgroundColor={progressBackground} progressColor={progressTint} hovered={selectedOption === `${assetType}-${period}`} disable={true} />
                             </TouchableOpacity>
                         ))}
                     </View>
+                    {warning && <ThemedText style={{ color: "red" }}>Select One Of The Above Options</ThemedText>}
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                         <TextInput
                             style={{
@@ -107,10 +158,14 @@ export default function InputConf({ id, assetId, assetType, availablePeriods, as
                                 color: textColor,
                                 width: 150
                             }}
-                            placeholder="Enter amount"
+                            placeholder="% Salary"
                             keyboardType="numeric"
                             value={inputValue}
                             onChangeText={(e) => {
+                                if (selectedPeriod === 0) {
+                                    setWarning(true)
+                                    return;
+                                }
                                 setInputValue(e); onInputChange(
                                     `${assetType}-${selectedPeriod}`,
                                     Number(e),
@@ -136,7 +191,7 @@ export default function InputConf({ id, assetId, assetType, availablePeriods, as
                             marginHorizontal: "auto",
                             color: textColor
                         }}
-                        placeholder="Enter amount"
+                        placeholder="% Salary"
                         keyboardType="numeric"
                         value={inputValue}
                         onChangeText={(e) => {

@@ -26,7 +26,7 @@ const periodSlice = createSlice({
     reducers: {
         setPeriod: (state, action: PayloadAction<number>) => {
             state.provided_time = action.payload;
-            state.current_month = 0;
+            state.current_month = action?.payload;
             state.availableBalance = 30000;
         },
         startPeriod: (state) => {

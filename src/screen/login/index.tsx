@@ -11,6 +11,7 @@ import { storeData } from '../../store/storage';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import UserService from '../../services/user';
+import { showToast } from '../../store/reducers/ToastSlicer';
 
 type RootStackParamList = {
     intro: undefined;
@@ -30,6 +31,7 @@ export default function Login() {
             const userInfo = await GoogleSignin.signIn();
             const login = await UserService?.loginUser({ ...userInfo?.data?.user, idToken: userInfo?.data?.idToken })
             await storeData("user_info", JSON.stringify({ user: { ...login.data?.user, id_token: userInfo?.data?.idToken, googleId: userInfo?.data?.user?.id, profilePicture: userInfo?.data?.user?.photo } }))
+            showToast({ message: "Authenticated Successfully", type: "success" })
             navigate.navigate("intro")
         } catch (error: any) {
             if (error.code === statusCodes.SIGN_IN_CANCELLED) {

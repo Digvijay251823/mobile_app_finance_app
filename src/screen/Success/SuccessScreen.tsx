@@ -1,51 +1,49 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, StyleSheet, Button, TouchableOpacity } from "react-native";
 import LottieView from "lottie-react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { MainStackNavigationProp, SuccessScreenRouteProp } from "../../navigation/types";
 import { useDefaultStyles } from "../../hooks/useDefaultStyles";
 import { ThemedText } from "../../components/ThemedText";
+import { ThemedView } from "../../components/ThemedView";
+import DuolingoTable from "./ProgressTable";
 
 export default function SuccessScreen() {
-    const navigation = useNavigation<MainStackNavigationProp>();
+
     const route: any = useRoute<SuccessScreenRouteProp>();
+    const [currentPage, setCurrentPage] = useState(1)
     const defaultStyles = useDefaultStyles()
-    // Get parameters from previous screen
     const { timeTaken, correctAnswers, xpEarned } = route.params || {};
 
     return (
-        <View style={styles.container}>
-            <View style={{ flex: 1, justifyContent: "center" }}>
-                <LottieView
-                    source={require("../../assets/Animations/SalaryCredit.json")}
-                    autoPlay
-                    loop={false}
-                    style={styles.confetti}
-                />
-                <Text style={styles.header}>🎉 Lesson Completed!</Text>
-                <View style={styles.statsContainer}>
-                    <View style={styles.statsContainer}>
-                        <View style={[styles.statBox, { backgroundColor: "#FFC107" }]}>
-                            <Text style={styles.statLabel}>TOTAL XP</Text>
-                            <Text style={styles.statValue}>{xpEarned}</Text>
-                        </View>
-                        <View style={[styles.statBox, { backgroundColor: "#64B5F6" }]}>
-                            <Text style={styles.statLabel}>QUICK</Text>
-                            <Text style={styles.statValue}>{timeTaken}</Text>
-                        </View>
-                        <View style={[styles.statBox, { backgroundColor: "#81C784" }]}>
-                            <Text style={styles.statLabel}>GREAT</Text>
-                            <Text style={styles.statValue}>{correctAnswers}%</Text>
-                        </View>
+        <ThemedView style={styles.container}>
+            {currentPage === 1 ?
+                <><View style={{ flex: 1, justifyContent: "center" }}>
+                    <LottieView
+                        source={require("../../assets/Animations/SalaryCredit.json")}
+                        autoPlay
+                        loop={false}
+                        style={styles.confetti}
+                    />
+                    <View >
+                        <Text style={[styles.header, { textAlign: "center" }]}>Congratulations!!!
+                        </Text>
+                        <Text style={[styles.header, { fontSize: 15, textAlign: "center" }]}>You have achieved/secured emergency fund goal.</Text>
                     </View>
-
+                    <View style={[defaultStyles?.defaultBox, { margin: 20 }]}>
+                        <Text style={[styles.header, { fontSize: 20, textAlign: "center", color: "gray", backgroundColor: defaultStyles?.defaultBox?.backgroundColor }]}>{"A financial cushion set aside to cover unexpected expenses. Covering 6 months of living expenses, it ensures financial stability and prevents reliance on debt."}</Text>
+                    </View>
+                    <Text style={[styles.header, { fontSize: 20, textAlign: "center" }]}>{"Next slide has smart tip from wise investor…"}</Text>
                 </View>
-            </View>
-            <TouchableOpacity onPress={() => {
-                navigation.navigate("MainTabs", { screen: "Profile" });
+                    <TouchableOpacity onPress={() => {
+                        setCurrentPage((prev) => prev + 1)
 
-            }} style={[defaultStyles?.defaultBox, { margin: 20, width: "85%", backgroundColor: "#F58024", padding: 10, borderRadius: 15, marginTop: "auto" }]}><ThemedText style={{ fontWeight: "bold", textAlign: "center" }}>Claim</ThemedText></TouchableOpacity>
-        </View>
+                    }} style={[defaultStyles?.defaultBox, { margin: 20, width: "85%", backgroundColor: "#F58024", padding: 10, borderRadius: 15, marginTop: "auto" }]}><ThemedText style={{ fontWeight: "bold", textAlign: "center" }}>Next</ThemedText></TouchableOpacity>
+                </>
+                : <>
+                    <DuolingoTable />
+                </>}
+        </ThemedView>
     );
 }
 
@@ -54,7 +52,6 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: "#F6F6F6",
     },
     informationBox: {
 

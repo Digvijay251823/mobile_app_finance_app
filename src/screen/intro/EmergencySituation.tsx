@@ -1,7 +1,7 @@
 import LottieView from "lottie-react-native";
 import { useEffect, useRef } from "react";
 import { Animated, Image, StyleSheet, View } from "react-native";
-import EmergencySituationAnimation from "../../assets/Animations/PatientOnBed.json"
+import EmergencySituationAnimation from "../../assets/Animations/SOSANimation.json"
 import TooltipLeft from "../../assets/tooltips/LeftTooltip";
 
 

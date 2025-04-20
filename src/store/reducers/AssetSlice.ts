@@ -3,26 +3,11 @@ import { getAssets, getAssetThunk, removeAsset, addAsset as storeAsset } from ".
 import { updateAsset as updateAssetDetails } from "../../services/getAssets";
 import { removeData } from "../storage";
 import { Asset } from "../../types/types";
-
-type Transaction = {
-    assetId: string;
-    id: string;
-    amount: number;
-    currentPeriod: number;
-    rate: number;
-    entry?: number;//for arbitrage
-    exit?: number;//for arbitrage
-    profit: number;
-    exits?: { period: number, amount: number }[]
-    currentAmount: number,
-    date: string;
-    type: "deposit" | "withdrawal" | "investment" | "sell";
-    method?: "UPI" | "Bank Transfer" | "Credit Card" | "Cash";
-};
-
+import { TransactionInterface, UserAssetInterface } from "../../types/interfaces";
+import { AssetType } from "../actions/CompoundThunk";
 
 type AssetsState = {
-    assets: Asset[];
+    assets: AssetType[];
 };
 
 const initialState: AssetsState = {
@@ -33,38 +18,36 @@ const assetSlice = createSlice({
     name: "assets",
     initialState,
     reducers: {
-        addAsset: (state, action: PayloadAction<Asset>) => {
+        addAsset: (state, action: PayloadAction<AssetType>) => {
             const existingAsset = state.assets.find(a => a.assetId === action.payload.assetId);
             if (existingAsset) {
-                // Update existing asset
                 existingAsset.amountInvested = (existingAsset.amountInvested ?? 0) + Number(action?.payload?.amountInvested);
                 existingAsset.balance = (existingAsset.balance ?? 0) + Number(action?.payload?.balance);
                 existingAsset.transactionHistory.push(...action.payload.transactionHistory);
             } else {
-                console.log(action?.payload)
                 state.assets.push(action.payload);
             }
-            state.assets?.map((item: Asset) => { storeAsset(item); })
+            state.assets?.map((item: AssetType) => { storeAsset(item); })
         },
-        updateAsset: (state, action: PayloadAction<Partial<Asset> & { assetId: string }>) => {
+        updateAsset: (state, action: PayloadAction<AssetType | { assetId: string, entry?: number, balance?: number, amountInvested?: number }>) => {
             const asset = state.assets.find(a => a.assetId === action.payload.assetId);
             if (asset) {
                 Object.assign(asset, action.payload);
                 updateAssetDetails(asset)
             }
         },
-        updateTransaction: (state, action: PayloadAction<{ assetId: string, transaction: Transaction }>) => {
+        updateTransaction: (state, action: PayloadAction<{ assetId: string, transaction: TransactionInterface }>) => {
             const asset = state.assets.find(a => a.assetId === action.payload.assetId);
             if (asset) {
-                asset.transactionHistory = asset.transactionHistory.map(transaction =>
+                asset.transactionHistory = asset.transactionHistory.map((transaction: TransactionInterface) =>
                     transaction.id === action.payload.transaction.id
-                        ? { ...transaction, ...action.payload.transaction } // Update transaction
+                        ? { ...transaction, ...action.payload.transaction }
                         : transaction
                 );
-                updateAssetDetails(asset); // Persist the update
+                updateAssetDetails(asset);
             }
         },
-        addTransaction: (state, action: PayloadAction<{ assetId: string; transaction: Transaction }>) => {
+        addTransaction: (state, action: PayloadAction<{ assetId: string; transaction: TransactionInterface }>) => {
             const asset = state.assets.find(a => a.assetId === action.payload.assetId);
             if (asset) {
                 asset.transactionHistory.push(action.payload.transaction);
@@ -78,7 +61,7 @@ const assetSlice = createSlice({
             state.assets = []
             removeData("assets")
         },
-        setAssets: (state, action: PayloadAction<Asset[]>) => {
+        setAssets: (state, action: PayloadAction<UserAssetInterface[]>) => {
             state.assets = action.payload;
             if (action?.payload?.length <= 0) {
                 const assets: any = getAssets()

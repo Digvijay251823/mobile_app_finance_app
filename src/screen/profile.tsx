@@ -6,15 +6,13 @@ import { useDefaultStyles } from '../hooks/useDefaultStyles';
 import FontAwesome5 from "react-native-vector-icons/FontAwesome5"
 import { ThemedView } from '../components/ThemedView';
 import { ThemedText } from '../components/ThemedText';
-import { getData, removeData } from '../store/storage';
-import { useNavigation } from '@react-navigation/native';
 import { useThemeColor } from '../hooks/useThemeColor';
 import { useUser } from '../hooks/useUser';
 const ProfilePage = () => {
     const defaultStyles = useDefaultStyles()
     const window = useWindowDimensions()
     const background = useThemeColor({ dark: "rgb(38 38 38)", light: "white" }, "background")
-    const { user } = useUser()
+    const user: any = useUser()
     return (
         <ThemedView style={[styles.container, { backgroundColor: background }]}>
             <LinearGradient colors={[background, '#F58024']} style={{ height: 250, alignItems: "center", justifyContent: "center" }}>

@@ -9,13 +9,13 @@ import { setCurrentNav as SetCurrentNavIndex, setPreviousNav as SetPreviousNavIn
 import { useRoute } from "@react-navigation/native";
 import { useUser } from "../../../../hooks/useUser";
 import AntDesign from "react-native-vector-icons/AntDesign";
-import { Asset, } from "../../../../types/types";
 import { assetDataManager } from "../../../../utils/AssetDataManager";
+import { AssetType } from "../../../../store/actions/CompoundThunk";
 
 const NavCurrentValue = ({
     asset,
 }: {
-    asset: Asset;
+    asset: AssetType;
 }) => {
     const defaultStyles = useDefaultStyles();
     const borderColor = defaultStyles.borderGrayDefaultField.borderBottomColor;
@@ -26,8 +26,10 @@ const NavCurrentValue = ({
     const [netChange, setNetChange] = useState<number>(0);
     const progress = useSelector((state: RootState) => state?.progress?.progress);
     const month = useSelector((state: RootState) => state?.progress?.current_month);
+    const change = useSelector((state: RootState) => state?.navAssetReducer[asset?.id]?.netChange);
     const dispatch = useDispatch()
     const User: any = useUser()
+
     useEffect(() => {
         (async () => {
             if (month === 1) {
@@ -41,7 +43,6 @@ const NavCurrentValue = ({
 
     useEffect(() => {
         if (navData.length === 0) return;
-
         const interval = setInterval(() => {
             setIndex((prevIndex) => {
                 const currentIndex = (prevIndex ?? -1) + 1;
@@ -68,14 +69,14 @@ const NavCurrentValue = ({
         <ThemedView>
             <ThemedText
                 style={{
-                    color: netChange >= 0 ? "green" : "red",
+                    color: change >= 0 ? "green" : "red",
                     fontSize: 20,
                     fontWeight: "bold",
                     padding: 20,
                 }}
             >
-                <AntDesign name={netChange >= 0 ? "arrowup" : "arrowdown"} size={24} color={borderColor} />
-                {netChange?.toFixed(2)}
+                <AntDesign name={change >= 0 ? "arrowup" : "arrowdown"} size={24} color={borderColor} />
+                {change?.toFixed(2)}
             </ThemedText>
         </ThemedView>
     );
