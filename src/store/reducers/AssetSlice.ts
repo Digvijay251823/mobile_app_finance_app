@@ -2,7 +2,6 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { getAssets, getAssetThunk, removeAsset, addAsset as storeAsset } from "../../services/getAssets";
 import { updateAsset as updateAssetDetails } from "../../services/getAssets";
 import { removeData } from "../storage";
-import { Asset } from "../../types/types";
 import { TransactionInterface, UserAssetInterface } from "../../types/interfaces";
 import { AssetType } from "../actions/CompoundThunk";
 

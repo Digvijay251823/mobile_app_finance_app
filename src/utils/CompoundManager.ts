@@ -1,4 +1,3 @@
-import { AssetType } from "../store/actions/CompoundThunk";
 import { TransactionInterface, UserAssetInterface } from "../types/interfaces";
 import { InterestCalculator } from "./InterestCalculator";
 
@@ -33,7 +32,25 @@ export class CompoundManager {
             if (!transaction?.rate) {
                 throw new Error("This is a bug reporting to the team")
             }
-            if (["FD", "SAVING", "BOND"].includes(assetType)) {
+            if (["SAVING"].includes(assetType)) {
+                const interestCalculator = new InterestCalculator(
+                    currentAmount,
+                    Number(transaction.rate) ?? 0,
+                    "STABLE"
+                );
+                const compoundedValue = interestCalculator.getCompoundInterest();
+                interest = compoundedValue - currentAmount;
+                profit = interest;
+                this.totalInterestEarned += interest
+                this.totalProfit += profit
+                this.updatedTransactionHistory.push({
+                    ...transaction,
+                    profit: profit,
+                    currentAmount: transaction.currentAmount + profit,
+                });
+                const newAsset = { ...this.asset, totalInterestEarned: this.asset?.totalInterestEarned + interest, profit: profit, currentPeriod: this.period, compoundedValue: this.asset?.compoundedValue + compoundedValue, transactionHistory: this.updatedTransactionHistory, balance: this.asset?.balance + profit }
+                this.asset = newAsset
+            } else if (["FD", "BOND"].includes(assetType)) {
                 const interestCalculator = new InterestCalculator(
                     currentAmount,
                     Number(transaction.rate) ?? 0,

@@ -10,7 +10,7 @@ import { showToast } from "../../../store/reducers/ToastSlicer";
 import { setCurrentAccountValue } from "../../../store/reducers/AccountSlice";
 import { AssetType } from "../../../store/actions/CompoundThunk";
 
-const InvestContainer = React.memo(({ assets, levelid, period, handleSubmit }: { assets: AssetType[], levelid: string, period: number, setIntroComplete: (value: boolean) => void, handleSubmit: (assets: AssetType[], assetsPercentage?: Record<string, string>) => void }) => {
+const InvestContainer = React.memo(({ assets, levelid, period, handleSubmit, levelSequence }: { assets: AssetType[], levelid: string, period: number, levelSequence: number, setIntroComplete: (value: boolean) => void, handleSubmit: (assets: AssetType[], assetsPercentage?: Record<string, string>) => void }) => {
     const buttonStyles = useDefaultStyles()
     const assetsRef = useRef<{ assets: AssetType[] }>({ assets: [] });
     const InvestedPercent = useRef<Record<string, string>>({});
@@ -21,7 +21,6 @@ const InvestContainer = React.memo(({ assets, levelid, period, handleSubmit }: {
     const updateInvestedPercent = (assetId: string, value: string) => {
         InvestedPercent.current[assetId] = value;
     };
-
     const handleInputChange = (assetId: string, value: number, asset: AssetType) => {
         updateInvestedPercent(asset?.assetId, String(value))
         inputValues.current[assetId] = value;
@@ -80,6 +79,8 @@ const InvestContainer = React.memo(({ assets, levelid, period, handleSubmit }: {
                             availablePeriods={item.available_periods}
                             onChangeValue={(value: number, assetid: string, asset: AssetType) => handleInputChange(assetid, value, { ...asset, level: levelid, assetId: String(asset.assetId) })}
                             assetName={item.name as string}
+                            totalPercentage={remainingPercentage}
+                            sequence={levelSequence}
                         />
                     ))}
                 </View>

@@ -24,7 +24,6 @@ import { AssetType } from "../../store/actions/CompoundThunk";
 import { compoundAssetThunk } from "../../store/actions/CompoundThunk";
 import { AppDispatch } from "../../store";
 import { storeData } from "../../store/storage";
-import ProfitLossModal from "../../components/V2/SummaryPopup";
 import { SuccessScreenNavigationProp } from "../../navigation/types";
 //debug SHA1 : 5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25
 //prod SHA1 : 89:A3:81:83:4E:22:6B:E7:FA:D1:15:E4:3E:07:FA:56:E2:FC:5B:6D
@@ -63,38 +62,37 @@ export default function GameScreen() {
             for (const asset of levelsDetails.assets || []) {
                 const { assetId, assetType } = asset;
 
-                if (assetType !== "SAVING" && assetType !== "FD") {
-                    let existing = await assetDataManager.get(user?.user?.id, String(level), assetType);
-                    if (!existing) {
-                        const generated = getRandomContinuousMonths(
-                            jsonData,
-                            assetType,
-                            levelsDetails?.duration ? Number(levelsDetails?.duration) : 0
-                        );
-
-                        await assetDataManager.set(user?.user?.id, String(level), assetId, generated, "paused", 0);
-                        existing = {
-                            data: generated,
-                            createdAt: month,
-                            dataKey: assetId,
-                            state: "paused",
-                            latestIndex: 0,
-                        };
-                    }
-                    navDataDispatches.push(
-                        setNavData({ assetId: asset.id, navData: existing?.data ?? [] }),
-                        setCurrentNav({ assetId: asset.id, value: existing?.data?.[0] ?? 0 }),
-                        setEntryPoint({ assetId: asset.id, value: existing?.data?.[0] ?? 0 }),
-                        dispatch(updateAsset({ assetId: asset?.id, entry: existing?.data[0] ?? 0 })),
-                        { type: "START_NAV_UPDATES", assetId: asset.id }
+                // if (assetType !== "SAVING" && assetType !== "FD") {
+                let existing = await assetDataManager.get(user?.user?.id, String(level), assetType);
+                if (!existing) {
+                    const generated = getRandomContinuousMonths(
+                        jsonData,
+                        assetType,
+                        levelsDetails?.duration ? Number(levelsDetails?.duration) : 0
                     );
+
+                    await assetDataManager.set(user?.user?.id, String(level), assetId, generated, "paused", 0);
+                    existing = {
+                        data: generated,
+                        createdAt: month,
+                        dataKey: assetId,
+                        state: "paused",
+                        latestIndex: 0,
+                    };
                 }
+                navDataDispatches.push(
+                    setNavData({ assetId: asset.id, navData: existing?.data ?? [] }),
+                    setCurrentNav({ assetId: asset.id, value: existing?.data?.[0] ?? 0 }),
+                    setEntryPoint({ assetId: asset.id, value: existing?.data?.[0] ?? 0 }),
+                    dispatch(updateAsset({ assetId: asset?.id, entry: existing?.data[0] ?? 0 })),
+                    { type: "START_NAV_UPDATES", assetId: asset.id }
+                );
+                // }
             }
             navDataDispatches.forEach(dispatch);
         };
         initializeAssets();
     }, [levelsDetails]);
-
     function handlePauseOrClose() {
         let totalAmount = 0;
         assets?.map((item: AssetType) => {
@@ -161,21 +159,12 @@ export default function GameScreen() {
                         period={Number(levelsDetails?.duration) ?? 0}
                         setIntroComplete={(value: boolean) => setIntroComplete(value)}
                         handleSubmit={handleSubmit}
+                        levelSequence={levelsDetails?.sequence ?? 0}
                     />,
                 ]}
             />
         );
     }, [levelsDetails, introComplete, assets, handleSubmit]);
-
-    const totalProfit = assets
-        .filter(asset => asset.profit > 0)
-        .reduce((sum, asset) => sum + asset.totalInterestEarned, 0);
-
-    const totalLoss = assets
-        .filter(asset => asset.profit < 0)
-        .reduce((sum, asset) => sum + asset.totalInterestEarned, 0);
-
-
     return (
         <ThemedView style={{ flex: 1, paddingTop: 40 }}>
             <View style={{ paddingHorizontal: 20 }}>
@@ -183,7 +172,7 @@ export default function GameScreen() {
             </View>
             {renderContent}
             {isLoading && <LoadingOverlay />}
-            {introComplete && month !== 1 && <ProfitLossModal visible={true} onClose={() => console.log("closed")} totalProfit={String(totalProfit)} totalLoss={String(totalLoss)} assets={assets} />}
+            {/* <Scenario /> */}
         </ThemedView>
     )
 }

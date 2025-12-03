@@ -15,6 +15,7 @@ compoundingMiddleware.startListening({
         const assets = state.assets.assets as UserAssetInterface[];
         const nav = state.navAssetReducer
         assets.forEach((asset: UserAssetInterface) => {
+            console.log(`Transaction : ${asset.transactionHistory}`)
             if (!asset.transactionHistory) return;
             asset.transactionHistory.forEach((item) => {
                 const navData = nav[asset.assetId];
@@ -24,7 +25,6 @@ compoundingMiddleware.startListening({
                 let exitPrice = item.exit || currentNAV;
 
                 if (["FD", "BOND", "SAVING"].includes(asset.assetType)) {
-
                     const interestCalculator = new InterestCalculator(
                         item.currentAmount,
                         item.rate,

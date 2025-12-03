@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import { useDefaultStyles } from "../../../hooks/useDefaultStyles";
 import FD_Bond from "../assets/Bonds-FDS/FD-BondCard";
 import LiquidArbitrage from "../assets/Liquid/Liquid";
@@ -14,7 +14,6 @@ const Card = React.memo(({
     asset: AssetType,
 }) => {
     const defaultStyles = useDefaultStyles();
-    const borderColor = defaultStyles.borderGrayDefaultField.borderBottomColor;
     const gameShadow = useThemeColor({ dark: "#b74015", light: "#fdce9b" }, "background");
     const header = useThemeColor({ dark: "", light: "" }, "text");
     const headerBackground = useThemeColor({ dark: "rgb(154 52 18)", light: "rgb(254 215 170)" }, "background");
@@ -26,15 +25,15 @@ const Card = React.memo(({
                     <Text style={[styles.cardTitle, { color: header }]}>{asset?.assetType}</Text>
                 </View>
 
-                {asset?.assetType === "SAVING" ? (
+                {/* {asset?.assetType === "SAVING" ? (
                     <View style={[styles.infoContainer, { borderBottomColor: borderColor }]}>
                         <Savings asset={asset} />
                     </View>
                 ) : asset?.assetType === "FD" ? (
                     <FD_Bond asset={asset} />
-                ) : (
-                    <LiquidArbitrage asset={asset} />
-                )}
+                ) : ( */}
+                <LiquidArbitrage asset={asset} />
+                {/* )} */}
             </View>
         </View>
     );

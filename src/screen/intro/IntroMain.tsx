@@ -73,15 +73,11 @@ export default function IntroNavigator() {
                     </Pressable>
                 </View>
             )}
-
-            {/* Render the Current Screen */}
             {currentIndex === 0 && <BasicInfo goToNextScreen={goToNextScreen} />}
             {CurrentScreen && currentIndex !== 0 && <CurrentScreen />}
-
-            {/* Continue Button */}
             {currentIndex !== 0 && <TouchableOpacity style={styles.ContinueButton} onPress={goToNextScreen}>
                 <Text style={styles.continueText}>
-                    {currentIndex < introRoutes.length - 1 ? "Continue" : "Finish"}
+                    {currentIndex < introRoutes.length - 1 ? "Continue" : "Next"}
                 </Text>
             </TouchableOpacity>}
         </ThemedView>

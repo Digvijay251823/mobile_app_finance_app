@@ -28,7 +28,7 @@ export default function SuccessScreen() {
                     <View >
                         <Text style={[styles.header, { textAlign: "center" }]}>Congratulations!!!
                         </Text>
-                        <Text style={[styles.header, { fontSize: 15, textAlign: "center" }]}>You have achieved/secured emergency fund goal.</Text>
+                        <Text style={[styles.header, { fontSize: 15, textAlign: "center" }]}>You have achieved building emergency fund.</Text>
                     </View>
                     <View style={[defaultStyles?.defaultBox, { margin: 20 }]}>
                         <Text style={[styles.header, { fontSize: 20, textAlign: "center", color: "gray", backgroundColor: defaultStyles?.defaultBox?.backgroundColor }]}>{"A financial cushion set aside to cover unexpected expenses. Covering 6 months of living expenses, it ensures financial stability and prevents reliance on debt."}</Text>

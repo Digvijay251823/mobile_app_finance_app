@@ -90,6 +90,7 @@ export interface UserAssetInterface {
     profit: number;
     nav: number;
     period: number;
+    sequence: number;
     currentPeriod: number;
     totalInterestEarned: number;
     compoundedValue: number;

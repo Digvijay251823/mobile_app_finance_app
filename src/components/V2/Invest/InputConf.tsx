@@ -1,17 +1,16 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, TextInput, TouchableOpacity } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../../store/rootReducer";
 import { createSelector } from "@reduxjs/toolkit";
-import { Asset, Transaction } from "../../../types/types";
 import { ThemedText } from "../../ThemedText";
 import ProgressPie from "../../PieProgress";
 import { useThemeColor } from "../../../hooks/useThemeColor";
 import { showToast } from "../../../store/reducers/ToastSlicer";
 import { calculatePercentage } from "../../../utils/PercentCalculator";
-import { TransactionInterface, UserAssetInterface } from "../../../types/interfaces";
+import { TransactionInterface } from "../../../types/interfaces";
 import { AssetType } from "../../../store/actions/CompoundThunk";
-import { getData, storeData } from "../../../store/storage";
+import { getData } from "../../../store/storage";
 
 
 interface InputConfProps {
@@ -21,8 +20,10 @@ interface InputConfProps {
     interestRate: number;
     availablePeriods?: number[];
     period: number;
+    sequence: number;
     assetName: string;
     onChangeValue: (value: number, assetid: string, asset: AssetType) => void
+    totalPercentage: number,
 }
 
 
@@ -32,7 +33,7 @@ const selectFilteredAssets = createSelector(
     (assets, assetType) => assets.filter((asset: AssetType) => asset.assetType === assetType) // Ensure assets have full Asset type
 );
 
-export default function InputConf({ id, assetId, assetType, availablePeriods, assetName, onChangeValue, interestRate, period }: InputConfProps) {
+export default function InputConf({ id, assetId, assetType, availablePeriods, assetName, onChangeValue, interestRate, period, totalPercentage, sequence }: InputConfProps) {
     const [selectedOption, setSelectedOption] = useState<number | string>(0);
     const [selectedPeriod, setSelectedPeriod] = useState<number | string>(0);
     const [inputValue, setInputValue] = useState("");
@@ -45,7 +46,6 @@ export default function InputConf({ id, assetId, assetType, availablePeriods, as
     const month = useSelector((state: RootState) => state.progress.current_month)
     const dispatch = useDispatch()
     const [warning, setWarning] = useState(false)
-
     useEffect(() => {
         (async () => {
             const assetInput = await getData(assetId ?? selectedOption)
@@ -60,8 +60,7 @@ export default function InputConf({ id, assetId, assetType, availablePeriods, as
         assetId: string,
         AmountInvested: number,
         investmentType: "FD" | "SAVING" | "STOCK" | "GOLD" | "GRAINS" | "FOOD" | "ARBITRAGE" | "LIQUID",
-        period: number,
-        currentPeriod: number
+        period: number
     ) {
         const availableAssetId = investmentType === "FD" ? selectedOption : assetId;
         const assetDetails = assets?.find((item) => item.assetId === availableAssetId);
@@ -125,7 +124,8 @@ export default function InputConf({ id, assetId, assetType, availablePeriods, as
             interestRate: 0,
             profit: 0,
             name: "",
-            available_periods: []
+            available_periods: [],
+            sequence: sequence
         };
         onChangeValue(AmountInvested, assetId, asset);
 
@@ -160,18 +160,19 @@ export default function InputConf({ id, assetId, assetType, availablePeriods, as
                             }}
                             placeholder="% Salary"
                             keyboardType="numeric"
+                            placeholderTextColor={"gray"}
                             value={inputValue}
                             onChangeText={(e) => {
                                 if (selectedPeriod === 0) {
                                     setWarning(true)
                                     return;
                                 }
+                                if (Number(e) > totalPercentage + Number(inputValue)) return;
                                 setInputValue(e); onInputChange(
                                     `${assetType}-${selectedPeriod}`,
                                     Number(e),
                                     assetType,
-                                    period,
-                                    month
+                                    period
                                 )
                             }}
                         />
@@ -192,15 +193,17 @@ export default function InputConf({ id, assetId, assetType, availablePeriods, as
                             color: textColor
                         }}
                         placeholder="% Salary"
+                        placeholderTextColor={"gray"}
                         keyboardType="numeric"
                         value={inputValue}
                         onChangeText={(e) => {
+                            if (Number(e) > totalPercentage + Number(inputValue)) return;
+
                             setInputValue(e); onInputChange(
                                 assetId,
                                 Number(e),
                                 assetType,
                                 Number(selectedPeriod),
-                                month
                             )
                         }}
                     />

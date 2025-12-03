@@ -34,7 +34,7 @@ const FD_Bond = ({ asset }: { asset: AssetType }) => {
                 </View>
                 <View style={styles.infoItem}>
                     <ThemedText style={styles.label}>Net Profit:</ThemedText>
-                    <ThemedText style={styles.value}>₹ {Number(asset.totalInterestEarned).toFixed(2)}</ThemedText>
+                    <ThemedText style={styles.value}>₹ {Number(asset.balance) > 0 ? Number(Number(asset.balance) - Number(asset.amountInvested)).toFixed(0) : 0}</ThemedText>
                 </View>
             </View>
         </View>

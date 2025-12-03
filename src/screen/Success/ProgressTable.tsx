@@ -30,8 +30,13 @@ export default function DuolingoTable() {
     useEffect(() => {
         if (assets?.length) {
             setUnLocked(
-                assets.filter(
-                    (item) => item?.assetType !== "BOND" && item?.assetType !== "FD"
+                assets.map((item) => {
+                    if (item?.assetType === "BOND" || item?.assetType === "FD") {
+                        return { ...item, balance: item.transactionHistory[0].currentAmount, profit: item.transactionHistory[0].profit }
+                    } else {
+                        return item
+                    }
+                }
                 )
             );
 
@@ -68,7 +73,7 @@ export default function DuolingoTable() {
                     <ThemedText style={[styles.headerText, { paddingLeft: 60 }]}> {Number(totalValue)?.toFixed(1)}</ThemedText>
                 </View>
                 <View style={[styles.header, { borderColor: defaultStyles?.defaultBox?.borderColor }]}>
-                    <ThemedText style={styles.headerText}> Lesson</ThemedText>
+                    <ThemedText style={styles.headerText}>Asset</ThemedText>
                     <Text style={{ borderWidth: 1, width: 0.5, borderColor: defaultStyles?.defaultBox?.borderColor }}></Text>
                     <ThemedText style={styles.headerText}> Status</ThemedText>
                 </View>
@@ -84,6 +89,7 @@ export default function DuolingoTable() {
                             <View style={[styles.verticalDivider, { backgroundColor: defaultStyles?.defaultBox?.borderColor }]} />
                             <View style={styles.cellWrapper}>
                                 <ThemedText style={[styles.cell, { textAlign: "center", fontWeight: "bold" }]}>{Number(asset.balance)?.toFixed(1)}</ThemedText>
+                                <ThemedText style={[styles.cell, { fontSize: 10, textAlign: "center", fontWeight: "bold" }]}>profit - {Number(asset.profit)?.toFixed(2)}</ThemedText>
                             </View>
                         </View>
                     ))}
@@ -91,17 +97,28 @@ export default function DuolingoTable() {
                     <View style={[{ backgroundColor: "none ", borderBottomWidth: 0, paddingVertical: 10 }]}>
                         <ThemedText style={[styles.headerText, { textAlign: "center", gap: 20 }]}><Feather name="lock" size={18} />Locked Funds</ThemedText>
                     </View>
-                    {locked.map((asset, index) => (
-                        <View key={index} style={[styles.header, { borderColor: defaultStyles?.defaultBox?.borderColor, borderBottomWidth: 0, borderTopWidth: 2, paddingVertical: 5 }]}>
-                            <View style={styles.cellWrapper}>
-                                <ThemedText style={[styles.cell, { textAlign: "center", fontWeight: "bold" }]}>{asset.assetType}</ThemedText>
+                    {locked.map((asset, assetIndex) =>
+                        asset.transactionHistory?.map((txn, txnIndex) => (
+                            <View key={`${assetIndex}-${txnIndex}`} style={[styles.header, {
+                                borderColor: defaultStyles?.defaultBox?.borderColor,
+                                borderBottomWidth: 0,
+                                borderTopWidth: txnIndex === 0 ? 2 : 0,
+                                paddingVertical: 5
+                            }]}>
+                                <View style={styles.cellWrapper}>
+                                    <ThemedText style={[styles.cell, { textAlign: "center", fontWeight: "bold" }]}>
+                                        {`${asset.assetType} ${txn.period} month`}
+                                    </ThemedText>
+                                </View>
+                                <View style={[styles.verticalDivider, { backgroundColor: defaultStyles?.defaultBox?.borderColor }]} />
+                                <View style={styles.cellWrapper}>
+                                    <ThemedText style={[styles.cell, { textAlign: "center", fontWeight: "bold" }]}>
+                                        {Number(txn.amount).toFixed(1)}
+                                    </ThemedText>
+                                </View>
                             </View>
-                            <View style={[styles.verticalDivider, { backgroundColor: defaultStyles?.defaultBox?.borderColor }]} />
-                            <View style={styles.cellWrapper}>
-                                <ThemedText style={[styles.cell, { textAlign: "center", fontWeight: "bold" }]}>{Number(asset.balance)?.toFixed(1)}</ThemedText>
-                            </View>
-                        </View>
-                    ))}
+                        ))
+                    )}
                 </ScrollView>
             </ThemedView>
 

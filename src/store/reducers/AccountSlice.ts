@@ -33,9 +33,8 @@ const accountBalanceSlice = createSlice({
             state.totalNetWorth += action.payload.totalNetWorth;
         },
         addAccountTransaction: (state, action) => {
-            const { assetId, type, amount } = action.payload;
+            const { type, amount } = action.payload;
             state.transactions.push(action.payload);
-
             if (type === "buy") {
                 state.currentAccountValue -= amount;  // Deduct on buy
             } else {

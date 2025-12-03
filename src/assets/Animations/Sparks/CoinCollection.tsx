@@ -1,8 +1,10 @@
 import { Modal, View, TouchableOpacity, Text, StyleSheet } from "react-native";
 import LottieView from "lottie-react-native";
 import { ThemedText } from "../../../components/ThemedText";
+import { useThemeColor } from "../../../hooks/useThemeColor";
 
 export default function CoinCollectionModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
+    const background = useThemeColor({ dark: "black", light: "white" }, "background")
     return (
         <Modal visible={isOpen} transparent animationType="fade">
             <View style={[styles.overlay]}>
@@ -19,7 +21,8 @@ export default function CoinCollectionModal({ isOpen, onClose }: { isOpen: boole
                         }}
                         style={[styles.animation, { transform: [{ rotate: "16deg" }] }]}
                     />
-                    <ThemedText style={{ position: "absolute", bottom: 200, textAlign: 'center', width: "100%", fontWeight: "bold", fontSize: 25 }}>After Paying The Expenses You Left With This Amount To Invest</ThemedText>
+
+                    <ThemedText style={{ backgroundColor: background, borderRadius: 30, padding: 20, position: "absolute", bottom: 200, textAlign: 'center', width: "90%", fontWeight: "bold", fontSize: 25 }}>After Paying The Expenses You Left With This Amount To Invest</ThemedText>
                 </View>
             </View>
         </Modal>

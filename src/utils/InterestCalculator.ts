@@ -29,6 +29,7 @@ export class InterestCalculator {
         if (this.entryPrice === undefined || this.exitPrice === undefined) {
             throw new Error("Entry and exit prices are required for arbitrage calculation.");
         }
+        console.log(`This is the calculation : ${(this.exitPrice / this.entryPrice) * this.principal} entry: ${this.entryPrice} exit: ${this.exitPrice} principal: ${this.principal}`);
         return (this.exitPrice / this.entryPrice) * this.principal;
     }
 
