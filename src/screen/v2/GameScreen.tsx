@@ -25,8 +25,8 @@ import { compoundAssetThunk } from "../../store/actions/CompoundThunk";
 import { AppDispatch } from "../../store";
 import { storeData } from "../../store/storage";
 import { SuccessScreenNavigationProp } from "../../navigation/types";
-//debug SHA1 : 5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25
-//prod SHA1 : 89:A3:81:83:4E:22:6B:E7:FA:D1:15:E4:3E:07:FA:56:E2:FC:5B:6D
+//debug SHA1 : 5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25 //to be add in the google play console
+//prod SHA1 : 89:A3:81:83:4E:22:6B:E7:FA:D1:15:E4:3E:07:FA:56:E2:FC:5B:6D //to be add in the google play console
 
 export default function GameScreen() {
     const route = useRoute();
